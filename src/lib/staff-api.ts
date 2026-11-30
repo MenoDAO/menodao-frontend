@@ -394,6 +394,14 @@ class StaffApiClient {
     });
   }
 
+  async getDoctorPairingStatus(): Promise<{ enabled: boolean }> {
+    return this.request("/visits/doctor-pairing");
+  }
+
+  async createDoctorPairing(): Promise<{ command: string; expiresInSeconds: number }> {
+    return this.request("/visits/doctor-pairing", { method: "POST" });
+  }
+
   async checkIn(dto: CheckInDto): Promise<CheckInResponse> {
     return this.request<CheckInResponse>("/visits/check-in", {
       method: "POST",
