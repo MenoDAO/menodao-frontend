@@ -65,15 +65,15 @@ const navItemDefs = [
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuthenticated, member, logout } = useAuthStore();
+  const { isAuthenticated, isLoading, member, logout } = useAuthStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { t } = useTranslation();
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isLoading && !isAuthenticated) {
       router.push(withCallbackUrl("/login", currentAppPath()));
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, isLoading, router]);
 
   // Apply locale from member preference on mount
   useEffect(() => {
@@ -81,7 +81,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     i18n.changeLanguage(locale);
   }, [member?.preferredLanguage]);
 
-  if (!isAuthenticated) {
+  if (isLoading || !isAuthenticated) {
     return null;
   }
 
