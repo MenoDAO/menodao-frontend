@@ -1,5 +1,6 @@
 "use client";
 
+import MenoAIWhatsApp from "./MenoAIWhatsApp";
 import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "@/lib/auth-store";
 import { api } from "@/lib/api";
@@ -93,6 +94,8 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+
+      <MenoAIWhatsApp />
 
       {/* Quick Stats - 2x2 grid on mobile, 4 columns on large screens */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

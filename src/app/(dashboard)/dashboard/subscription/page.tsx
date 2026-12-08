@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { Check, Loader2 } from "lucide-react";
 import PaymentDialog from "./PaymentDialog";
 import DependantManager from "./DependantManager";
-import MenoAITeaser from "./MenoAITeaser";
+import MenoAIWhatsApp from "../MenoAIWhatsApp";
 
 const PACKAGES = [
   {
@@ -337,7 +337,7 @@ export default function SubscriptionPage() {
         )}
 
         {/* MenoAI Teaser */}
-        <MenoAITeaser />
+        <MenoAIWhatsApp />
 
         {/* Payment Dialog */}
         {selectedTier && (
