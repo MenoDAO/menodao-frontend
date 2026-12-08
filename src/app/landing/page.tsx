@@ -542,14 +542,18 @@ export default function Home() {
                             {t("hero.ctaSecondary")}
                           </a>
                         </div>
-                        <a
-                          href="https://wa.me/254743178950"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-white/80 hover:text-white text-sm underline"
-                        >
-                          {t("hero.ctaSubtext")}
-                        </a>
+                        <div className="flex flex-col items-center gap-2">
+                          <a
+                            href="https://wa.me/254765440035"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-950/80 px-5 py-3 font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                          >
+                            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                            {t("whatsappBeta.cta")}
+                          </a>
+                          <p className="text-sm text-white">{t("whatsappBeta.description")}</p>
+                        </div>
 
                         {/* Trust Indicators */}
                         <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 pt-4 pb-8 md:pb-4 md:pt-6 text-white/90 text-xs md:text-sm">
