@@ -21,7 +21,7 @@ function VerifyOTPContent() {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
-  const { updateMember } = useAuthStore();
+  const { loginWithSession, updateMember } = useAuthStore();
   const { setCaptchaToken, clearCaptcha, requireCaptchaToken, captchaReady, captchaWidgetKey } =
     useCaptcha();
 
@@ -56,7 +56,7 @@ function VerifyOTPContent() {
         otp,
         captchaToken,
       );
-      api.setToken(accessToken);
+      loginWithSession(accessToken, member);
 
       // If this is a signup flow, update the account with additional details
       if (flow === "signup") {
@@ -74,13 +74,7 @@ function VerifyOTPContent() {
 
           // Clear signup data from session storage
           sessionStorage.removeItem("signup-data");
-        } else {
-          // No signup data found, just update with member from OTP verification
-          updateMember(member);
         }
-      } else {
-        // Login flow - just update the member state
-        updateMember(member);
       }
 
       // Navigate to dashboard - use callbackUrl if present, otherwise default to dashboard
