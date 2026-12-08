@@ -55,6 +55,7 @@ export const useAuthStore = create<AuthState>()(
           member,
           isAuthenticated: true,
           phoneNumber: member.phoneNumber,
+          isLoading: false,
           otpSent: false,
         });
       },
@@ -65,6 +66,7 @@ export const useAuthStore = create<AuthState>()(
           member: null,
           isAuthenticated: false,
           phoneNumber: null,
+          isLoading: false,
           otpSent: false,
         });
       },
@@ -74,7 +76,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const token = api.getToken();
           if (!token) {
-            set({ isLoading: false });
+            set({ member: null, isAuthenticated: false, isLoading: false });
             return;
           }
 
