@@ -10,8 +10,19 @@ import {
   resolveCallbackUrl,
   withCallbackUrl,
 } from "@/lib/redirect";
+import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { PasskeyEnrollPrompt } from "@/components/PasskeyEnrollPrompt";
+
+const staffNavigation = [
+  { href: "/staff", label: "Check-in" },
+  { href: "/staff/appointments", label: "Appointments" },
+  { href: "/staff/camps", label: "Clinics" },
+  { href: "/staff/history", label: "History" },
+  { href: "/staff/claims", label: "Claims" },
+  { href: "/staff/communication", label: "Communication" },
+  { href: "/staff/settings", label: "Settings" },
+];
 
 export default function StaffLayout({
   children,
@@ -60,248 +71,53 @@ export default function StaffLayout({
     return <>{children}</>;
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <nav className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex">
-              <div className="shrink-0 flex items-center">
-                <h1
-                  className="text-xl font-bold text-gray-900 dark:text-white cursor-pointer"
-                  onClick={() => router.push("/staff")}
-                >
-                  MenoDAO Staff
-                </h1>
-              </div>
-              {/* Desktop Navigation */}
-              <div className="hidden md:ml-6 md:flex md:space-x-8">
-                <a
-                  onClick={() => router.push("/staff")}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
-                    pathname === "/staff"
-                      ? "border-blue-500 text-gray-900 dark:text-white"
-                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  Check-In
-                </a>
-                <a
-                  onClick={() => router.push("/staff/appointments")}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
-                    pathname?.startsWith("/staff/appointments")
-                      ? "border-blue-500 text-gray-900 dark:text-white"
-                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  Appointments
-                </a>
-                <a
-                  onClick={() => router.push("/staff/camps")}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
-                    pathname?.startsWith("/staff/camps")
-                      ? "border-blue-500 text-gray-900 dark:text-white"
-                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  Clinics
-                </a>
-                <a
-                  onClick={() => router.push("/staff/history")}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
-                    pathname?.startsWith("/staff/history")
-                      ? "border-blue-500 text-gray-900 dark:text-white"
-                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  History
-                </a>
-                <a
-                  onClick={() => router.push("/staff/claims")}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
-                    pathname?.startsWith("/staff/claims")
-                      ? "border-blue-500 text-gray-900 dark:text-white"
-                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  Claims
-                </a>
-                <a
-                  onClick={() => router.push("/staff/communication")}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
-                    pathname?.startsWith("/staff/communication")
-                      ? "border-blue-500 text-gray-900 dark:text-white"
-                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  Communication
-                </a>
-                <a
-                  onClick={() => router.push("/staff/settings")}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
-                    pathname?.startsWith("/staff/settings")
-                      ? "border-blue-500 text-gray-900 dark:text-white"
-                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  Settings
-                </a>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <span className="hidden sm:block text-sm text-gray-600 dark:text-gray-400">
-                {staff?.fullName}
-              </span>
-              <button
-                onClick={() => {
-                  logout();
-                  staffApi.setToken(null);
-                  router.push("/staff/login");
-                }}
-                className="hidden sm:block text-sm text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-              >
-                Logout
-              </button>
-              {/* Mobile menu button */}
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
-              >
-                <span className="sr-only">Open main menu</span>
-                {mobileMenuOpen ? (
-                  <X className="block h-6 w-6" />
-                ) : (
-                  <Menu className="block h-6 w-6" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+  function handleLogout() {
+    logout();
+    staffApi.setToken(null);
+    router.push("/staff/login");
+  }
 
-        {/* Mobile menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden">
-            <div className="pt-2 pb-3 space-y-1">
-              <a
-                onClick={() => {
-                  router.push("/staff");
-                  setMobileMenuOpen(false);
-                }}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium cursor-pointer ${
-                  pathname === "/staff"
-                    ? "bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                }`}
-              >
-                Check-In
-              </a>
-              <a
-                onClick={() => {
-                  router.push("/staff/appointments");
-                  setMobileMenuOpen(false);
-                }}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium cursor-pointer ${
-                  pathname?.startsWith("/staff/appointments")
-                    ? "bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                }`}
-              >
-                Appointments
-              </a>
-              <a
-                onClick={() => {
-                  router.push("/staff/camps");
-                  setMobileMenuOpen(false);
-                }}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium cursor-pointer ${
-                  pathname?.startsWith("/staff/camps")
-                    ? "bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                }`}
-              >
-                Clinics
-              </a>
-              <a
-                onClick={() => {
-                  router.push("/staff/history");
-                  setMobileMenuOpen(false);
-                }}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium cursor-pointer ${
-                  pathname?.startsWith("/staff/history")
-                    ? "bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                }`}
-              >
-                History
-              </a>
-              <a
-                onClick={() => {
-                  router.push("/staff/claims");
-                  setMobileMenuOpen(false);
-                }}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium cursor-pointer ${
-                  pathname?.startsWith("/staff/claims")
-                    ? "bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                }`}
-              >
-                Claims
-              </a>
-              <a
-                onClick={() => {
-                  router.push("/staff/communication");
-                  setMobileMenuOpen(false);
-                }}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium cursor-pointer ${
-                  pathname?.startsWith("/staff/communication")
-                    ? "bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                }`}
-              >
-                Communication
-              </a>
-              <a
-                onClick={() => {
-                  router.push("/staff/settings");
-                  setMobileMenuOpen(false);
-                }}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium cursor-pointer ${
-                  pathname?.startsWith("/staff/settings")
-                    ? "bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                }`}
-              >
-                Settings
-              </a>
-            </div>
-            <div className="pt-4 pb-3 border-t border-gray-200 dark:border-gray-700">
-              <div className="flex items-center px-4">
-                <div className="flex-1">
-                  <div className="text-base font-medium text-gray-800 dark:text-white">
-                    {staff?.fullName}
-                  </div>
-                  <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                    {staff?.username}
-                  </div>
-                </div>
-              </div>
-              <div className="mt-3 space-y-1">
-                <button
-                  onClick={() => {
-                    logout();
-                    staffApi.setToken(null);
-                    router.push("/staff/login");
-                    setMobileMenuOpen(false);
-                  }}
-                  className="block w-full text-left px-4 py-2 text-base font-medium text-red-600 hover:text-red-700 hover:bg-gray-100 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-gray-700"
-                >
-                  Logout
-                </button>
-              </div>
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-gray-900">
+      <header className="border-b border-slate-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex min-h-16 items-center justify-between gap-4">
+            <Link href="/staff" className="rounded text-lg font-semibold tracking-tight text-slate-950 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-white">
+              MenoDAO <span className="font-medium text-slate-500 dark:text-slate-300">Staff</span>
+            </Link>
+            <div className="flex min-w-0 items-center gap-4">
+              <span className="hidden truncate text-sm text-slate-600 dark:text-slate-300 sm:block">{staff?.fullName}</span>
+              <button type="button" onClick={handleLogout} className="hidden min-h-11 shrink-0 rounded px-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-slate-200 dark:hover:bg-gray-700 sm:block">
+                Sign out
+              </button>
+              <button type="button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-expanded={mobileMenuOpen} aria-controls="staff-navigation"
+                aria-label={mobileMenuOpen ? "Close staff menu" : "Open staff menu"}
+                className="grid size-11 shrink-0 place-items-center rounded-md text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-slate-200 dark:hover:bg-gray-700 md:hidden">
+                {mobileMenuOpen ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+              </button>
             </div>
           </div>
-        )}
-      </nav>
+          <nav id="staff-navigation" aria-label="Staff navigation"
+            className={`${mobileMenuOpen ? "flex" : "hidden"} flex-wrap gap-1 border-t border-slate-100 py-2 dark:border-gray-700 md:flex`}>
+            {staffNavigation.map(({href, label}) => {
+              const active = pathname === href || (href !== "/staff" && pathname.startsWith(href + "/"));
+              return (
+                <Link key={href} href={href} aria-current={active ? "page" : undefined}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-emerald-700 ${active
+                    ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+                    : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-gray-700"}`}>
+                  {label}
+                </Link>
+              );
+            })}
+            <button type="button" onClick={handleLogout} className="min-h-11 rounded-md px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-slate-200 dark:hover:bg-gray-700 sm:hidden">
+              Sign out
+            </button>
+          </nav>
+        </div>
+      </header>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {children}
       </main>
