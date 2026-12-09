@@ -67,15 +67,14 @@ export default function DashboardPage() {
       : 0;
 
   return (
-    <div className="space-y-8 animate-fade-in" data-tour="tour-membership">
+    <div className="space-y-7" data-tour="tour-membership">
       {/* Welcome Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white font-outfit">
+          <h1 className="text-2xl font-semibold tracking-tight text-gray-950 dark:text-white">
             {t("dashboard.welcome", {
               name: member?.fullName?.split(" ")[0] || "Member",
-            })}{" "}
-            👋
+            })}
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">
             {t("dashboard.happeningDesc")}

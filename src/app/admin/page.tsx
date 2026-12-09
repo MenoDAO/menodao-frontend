@@ -45,7 +45,7 @@ export default function CareIntelligencePage() {
     return { from: daysAgoIso(days), to };
   }, [preset]);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["admin", "care-intelligence", range.from, range.to, county],
     queryFn: () =>
       adminApi.getCareIntelligence({
@@ -60,13 +60,9 @@ export default function CareIntelligencePage() {
     <div className="space-y-8">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-400">
-            MenoDAO
-          </p>
-          <h1 className="mt-1 text-3xl font-bold text-white">Care Intelligence</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Care Intelligence</h1>
           <p className="mt-1 max-w-2xl text-sm text-gray-400">
-            What matters for care delivery, where the loop is breaking, what changed, and
-            what to investigate next.
+            Review care delivery trends, follow-up gaps, and recent changes.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -74,8 +70,10 @@ export default function CareIntelligencePage() {
             {PRESETS.map((opt) => (
               <button
                 key={opt.id}
+                type="button"
+                aria-pressed={preset === opt.id}
                 onClick={() => setPreset(opt.id)}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-medium ${
+                className={`min-h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-emerald-400 ${
                   preset === opt.id
                     ? "bg-emerald-600 text-white"
                     : "text-gray-400 hover:text-white"
@@ -89,6 +87,7 @@ export default function CareIntelligencePage() {
             value={county}
             onChange={(e) => setCounty(e.target.value)}
             placeholder="Filter county"
+            aria-label="Filter county"
             className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white"
           />
           <Link
@@ -101,15 +100,29 @@ export default function CareIntelligencePage() {
       </header>
 
       {isLoading && (
-        <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
+        <div role="status" className="flex items-center gap-3 py-8 text-sm text-gray-300">
+          <Loader2 aria-hidden className="size-5 animate-spin text-emerald-400" />
+          Loading care data
         </div>
       )}
 
       {error && (
-        <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
-          {(error as Error).message}
-        </p>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-red-500/40 bg-red-500/10 p-4">
+          <div>
+            <p className="text-sm font-semibold text-red-200">Care data could not load</p>
+            <p className="mt-1 text-sm text-red-300">{error.message}</p>
+          </div>
+          <button type="button" onClick={() => void refetch()} className="min-h-10 rounded-md border border-red-400/50 px-3 text-sm font-medium text-red-200 hover:bg-red-500/20 focus-visible:outline-2 focus-visible:outline-red-300">
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!isLoading && !error && !data && (
+        <div className="rounded-xl border border-gray-700 p-5">
+          <p className="font-medium text-white">No care data to display</p>
+          <p className="mt-1 text-sm text-gray-300">Try a different date range or clear the county filter.</p>
+        </div>
       )}
 
       {data && (
