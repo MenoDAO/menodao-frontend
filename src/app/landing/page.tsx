@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowUpRight,
   Syringe,
   Users,
   CheckCircle2,
@@ -34,6 +35,14 @@ import {
 } from "./content";
 import i18n, { detectLocale, useTranslation } from "@/lib/i18n";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+
+const marketingLinks = [
+  { id: "about", label: "nav.about" },
+  { id: "services", label: "nav.services" },
+  { id: "how-it-works", label: "nav.howItWorks" },
+  { id: "gallery", label: "nav.gallery" },
+  { id: "contact", label: "nav.contact" },
+];
 
 // Gallery Image Component with Next.js Image optimization
 function GalleryImage({ index }: { index: number }) {
@@ -77,11 +86,7 @@ function GalleryImage({ index }: { index: number }) {
 
 export default function Home() {
   const { t } = useTranslation();
-  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [touchStart, setTouchStart] = useState(0);
-  const [touchEnd, setTouchEnd] = useState(0);
   // Suppress first paint until locale is confirmed — prevents English flash
   const [localeReady, setLocaleReady] = useState(false);
 
@@ -108,494 +113,121 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Dynamically generate carousel slides from available images (up to 11)
-  const carouselSlides: Array<{
-    image: string;
-    bgGradient: string;
-  }> = Array.from({ length: 11 }, (_, index) => {
-    const slideNumber = index + 1;
-    const gradients = [
-      "from-blue-900 via-green-900 to-blue-800",
-      "from-green-800 via-blue-800 to-purple-900",
-      "from-purple-900 via-blue-900 to-teal-900",
-      "from-blue-800 via-indigo-900 to-purple-900",
-      "from-teal-900 via-green-800 to-blue-900",
-      "from-indigo-900 via-purple-900 to-pink-900",
-      "from-green-900 via-teal-900 to-cyan-900",
-      "from-blue-900 via-indigo-900 to-purple-900",
-      "from-purple-900 via-pink-900 to-red-900",
-      "from-cyan-900 via-blue-900 to-indigo-900",
-      "from-green-900 via-emerald-900 to-teal-900",
-    ];
-    return {
-      image: `/carousel/slide-${slideNumber}.jpg`,
-      bgGradient: gradients[(slideNumber - 1) % gradients.length],
-    };
-  });
-
-  // Auto-play carousel
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % carouselSlides.length);
-    }, 5000); // Change slide every 5 seconds
-    return () => clearInterval(interval);
-  }, [carouselSlides.length]);
-
-  const goToSlide = (index: number) => {
-    setCurrentSlide(index);
-  };
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % carouselSlides.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide(
-      (prev) => (prev - 1 + carouselSlides.length) % carouselSlides.length,
-    );
-  };
-
-  // Touch handlers for swipe
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(0);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
-
-    if (isLeftSwipe) {
-      nextSlide();
-    }
-    if (isRightSwipe) {
-      prevSlide();
-    }
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const headerOffset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition =
-        elementPosition + window.pageYOffset - headerOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-      setMobileMenuOpen(false);
-    }
-  };
-
   return (
     <I18nextProvider i18n={i18n}>
       {/* Hold render until locale is confirmed to prevent English flash */}
       {!localeReady ? null : (
         <div className="min-h-screen bg-white">
-          {/* Navigation Bar - Transparent with backdrop blur */}
-          <nav
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-              scrolled
-                ? "bg-white/95 backdrop-blur-md shadow-md"
-                : "bg-white/10 backdrop-blur-sm"
-            }`}
+          <header
+            className="meno-marketing-nav fixed inset-x-0 top-0 z-50 border-b border-emerald-950/20 bg-[#10372e] text-white"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && mobileMenuOpen) {
+                setMobileMenuOpen(false);
+                document.getElementById("marketing-menu-toggle")?.focus();
+              }
+            }}
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex items-center justify-between h-14 sm:h-16 md:h-20">
-                <div className="flex items-center">
-                  <a
-                    href="#home"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="flex items-center"
-                  >
-                    <img
-                      src="/logo.png"
-                      alt="MenoDAO Logo"
-                      className={`h-10 w-10 md:h-12 md:w-12 transition-all duration-300 ${
-                        !scrolled ? "drop-shadow-lg" : ""
-                      }`}
-                      style={
-                        !scrolled
-                          ? {
-                              filter:
-                                "drop-shadow(2px 2px 4px rgba(0,0,0,0.8))",
-                            }
-                          : {}
-                      }
-                      onError={(e) => {
-                        e.currentTarget.src = "/logo.svg";
-                      }}
-                    />
+            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:h-[76px]">
+              <a href="#home" onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100">
+                <span className="grid size-9 place-items-center rounded-lg bg-[#edf4ee] lg:size-10">
+                  <img src="/logo.png" alt="" className="size-8" onError={(event) => {
+                    if (!event.currentTarget.src.endsWith("/logo.svg")) event.currentTarget.src = "/logo.svg";
+                  }} />
+                </span>
+                <span className="text-[1.35rem] font-semibold leading-none tracking-[-0.025em]">MenoDAO</span>
+              </a>
+
+              <nav aria-label={t("nav.menu")} className="hidden items-center gap-1 lg:flex xl:gap-3">
+                {marketingLinks.map(({ id, label }) => (
+                  <a key={id} href={`#${id}`}
+                    className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2.5 text-[15px] font-medium text-emerald-50/90 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-100">
+                    {t(label)}
                   </a>
-                </div>
-
-                {/* Desktop Navigation */}
-                <nav className="hidden md:flex items-center space-x-8">
-                  <a
-                    href="#about"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection("about");
-                    }}
-                    className={`transition-colors duration-200 font-medium ${
-                      scrolled
-                        ? "text-gray-700 hover:text-blue-600"
-                        : "text-white drop-shadow-lg [text-shadow:_1px_1px_3px_rgb(0_0_0_/_80%)] hover:text-blue-200"
-                    }`}
-                  >
-                    {t("nav.about")}
-                  </a>
-                  <a
-                    href="#services"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection("services");
-                    }}
-                    className={`transition-colors duration-200 font-medium ${
-                      scrolled
-                        ? "text-gray-700 hover:text-blue-600"
-                        : "text-white drop-shadow-lg [text-shadow:_1px_1px_3px_rgb(0_0_0_/_80%)] hover:text-blue-200"
-                    }`}
-                  >
-                    {t("nav.services")}
-                  </a>
-                  <a
-                    href="#how-it-works"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection("how-it-works");
-                    }}
-                    className={`transition-colors duration-200 font-medium ${
-                      scrolled
-                        ? "text-gray-700 hover:text-blue-600"
-                        : "text-white drop-shadow-lg [text-shadow:_1px_1px_3px_rgb(0_0_0_/_80%)] hover:text-blue-200"
-                    }`}
-                  >
-                    {t("nav.howItWorks")}
-                  </a>
-                  <a
-                    href="#gallery"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection("gallery");
-                    }}
-                    className={`transition-colors duration-200 font-medium ${
-                      scrolled
-                        ? "text-gray-700 hover:text-blue-600"
-                        : "text-white drop-shadow-lg [text-shadow:_1px_1px_3px_rgb(0_0_0_/_80%)] hover:text-blue-200"
-                    }`}
-                  >
-                    {t("nav.gallery")}
-                  </a>
-                  <a
-                    href="#contact"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection("contact");
-                    }}
-                    className={`transition-colors duration-200 font-medium ${
-                      scrolled
-                        ? "text-gray-700 hover:text-blue-600"
-                        : "text-white drop-shadow-lg [text-shadow:_1px_1px_3px_rgb(0_0_0_/_80%)] hover:text-blue-200"
-                    }`}
-                  >
-                    {t("nav.contact")}
-                  </a>
-                  <a
-                    href="https://app.menodao.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105"
-                  >
-                    {t("nav.getStarted")}
-                  </a>
-                </nav>
-
-                {/* Mobile Menu Button */}
-                <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className={`md:hidden p-2 rounded-lg transition-all ${
-                    scrolled
-                      ? "text-gray-700 hover:bg-gray-100"
-                      : "text-white bg-black/30 backdrop-blur-sm hover:bg-black/40 shadow-lg"
-                  }`}
-                >
-                  {mobileMenuOpen ? (
-                    <X className="h-6 w-6" />
-                  ) : (
-                    <Menu className="h-6 w-6" />
-                  )}
-                </button>
-              </div>
-
-              {/* Mobile Menu */}
-              {mobileMenuOpen && (
-                <div
-                  className={`md:hidden py-4 animate-slideDown ${
-                    scrolled
-                      ? "border-t border-gray-200 bg-white"
-                      : "border-t border-white/20 bg-black/30 backdrop-blur-md"
-                  }`}
-                >
-                  <nav className="flex flex-col space-y-4">
-                    <a
-                      href="#about"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection("about");
-                      }}
-                      className={`transition-colors duration-200 font-medium py-2 ${
-                        scrolled
-                          ? "text-gray-700 hover:text-blue-600"
-                          : "text-white hover:text-blue-200"
-                      }`}
-                    >
-                      {t("nav.about")}
-                    </a>
-                    <a
-                      href="#services"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection("services");
-                      }}
-                      className={`transition-colors duration-200 font-medium py-2 ${
-                        scrolled
-                          ? "text-gray-700 hover:text-blue-600"
-                          : "text-white hover:text-blue-200"
-                      }`}
-                    >
-                      {t("nav.services")}
-                    </a>
-                    <a
-                      href="#how-it-works"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection("how-it-works");
-                      }}
-                      className={`transition-colors duration-200 font-medium py-2 ${
-                        scrolled
-                          ? "text-gray-700 hover:text-blue-600"
-                          : "text-white hover:text-blue-200"
-                      }`}
-                    >
-                      {t("nav.howItWorks")}
-                    </a>
-                    <a
-                      href="#gallery"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection("gallery");
-                      }}
-                      className={`transition-colors duration-200 font-medium py-2 ${
-                        scrolled
-                          ? "text-gray-700 hover:text-blue-600"
-                          : "text-white hover:text-blue-200"
-                      }`}
-                    >
-                      {t("nav.gallery")}
-                    </a>
-                    <a
-                      href="#contact"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection("contact");
-                      }}
-                      className={`transition-colors duration-200 font-medium py-2 ${
-                        scrolled
-                          ? "text-gray-700 hover:text-blue-600"
-                          : "text-white hover:text-blue-200"
-                      }`}
-                    >
-                      {t("nav.contact")}
-                    </a>
-                    <a
-                      href="https://app.menodao.org"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 text-center shadow-lg"
-                    >
-                      {t("nav.getStarted")}
-                    </a>
-                  </nav>
-                </div>
-              )}
-            </div>
-          </nav>
-
-          {/* Hero Carousel Section - Fullscreen */}
-          <section id="home" className="relative h-screen overflow-hidden">
-            {/* Carousel Container */}
-            <div
-              className="relative w-full h-full"
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-            >
-              {carouselSlides.map((slide, index) => (
-                <div
-                  key={index}
-                  className={`absolute inset-0 transition-opacity duration-1000 ${
-                    index === currentSlide
-                      ? "opacity-100 z-10"
-                      : "opacity-0 z-0"
-                  }`}
-                >
-                  {/* Background Image with Fallback Gradient */}
-                  <div
-                    className={`absolute inset-0 bg-gradient-to-br ${slide.bgGradient}`}
-                  >
-                    <Image
-                      src={slide.image}
-                      alt={`Slide ${index + 1}`}
-                      fill
-                      sizes="100vw"
-                      className="object-cover"
-                      priority={index < 3} // Preload first 3 slides for smooth transitions
-                      quality={90}
-                      placeholder="blur"
-                      blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAUH/8QAIhAAAgEDAwUBAAAAAAAAAAAAAQIDAAQRBRIhBhMiMUFR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAZEQADAQEBAAAAAAAAAAAAAAABAgMAETH/2gAMAwEAAhEDEQA/ANB6f6ouNS1O2huLWGONySoRiTwODz+1J3frC8tbueCO0t2WKRkBZjk4JGT7+0pTqpEwMjmT1LP/2Q=="
-                      onError={(e) => {
-                        // Hide image if it fails to load, gradient background will show
-                        (e.target as HTMLImageElement).style.opacity = "0";
-                      }}
-                    />
-                    {/* Dark Overlay for Text Legibility */}
-                    <div className="absolute inset-0 bg-black/50 md:bg-black/40"></div>
-                    {/* Gradient Overlay for Better Text Contrast */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
-                  </div>
-
-                  {/* Content Overlay */}
-                  <div className="relative z-20 h-full flex items-center justify-center pt-56 sm:pt-44 pb-20 md:pt-48 md:pb-0">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                      <div className="text-center space-y-4 md:space-y-6">
-                        {/* Pre-Header */}
-                        <p className="text-xs sm:text-sm md:text-base text-emerald-400 uppercase tracking-wider font-semibold drop-shadow-lg bg-emerald-900/40 px-4 py-2 rounded-full inline-block">
-                          {t("hero.servingBadge")}
-                        </p>
-
-                        {/* Headline with Text Shadow for Legibility */}
-                        <div className="space-y-2 md:space-y-4">
-                          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold leading-tight font-outfit text-white drop-shadow-2xl [text-shadow:_2px_2px_8px_rgb(0_0_0_/_80%)]">
-                            {t("hero.headline")}
-                          </h1>
-                        </div>
-
-                        {/* Simplified Value Proposition */}
-                        <p className="text-base sm:text-lg md:text-xl text-white leading-relaxed drop-shadow-lg [text-shadow:_1px_1px_3px_rgb(0_0_0_/_80%)] max-w-2xl mx-auto">
-                          {t("hero.subheadline")}
-                        </p>
-
-                        {/* Trust Badges - Partner Clinics */}
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-white/95">
-                          <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full">
-                            <Building2 className="h-4 w-4 text-emerald-400" />
-                            <span className="text-sm font-medium">
-                              {t("hero.partneredClinics", {
-                                count: partnerClinics.length,
-                              })}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full">
-                            <Users className="h-4 w-4 text-emerald-400" />
-                            <span className="text-sm font-medium">
-                              {t("hero.joinMembers")}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* CTAs */}
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-6">
-                          <a
-                            href="https://app.menodao.org"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full sm:w-auto max-w-sm px-10 py-5 bg-green-600 hover:bg-green-700 text-white text-lg font-bold rounded-xl transition-all duration-200 shadow-2xl hover:shadow-green-500/50 hover:scale-105 text-center"
-                          >
-                            {t("hero.ctaText")}
-                          </a>
-                          <a
-                            href="https://wa.me/254743178950?text=Hi%20MenoDAO%2C%20I%20need%20treatment%20support"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full sm:w-auto max-w-sm px-10 py-5 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/40 text-white text-lg font-bold rounded-xl transition-all duration-200 text-center"
-                          >
-                            {t("hero.ctaSecondary")}
-                          </a>
-                        </div>
-                        <div className="flex flex-col items-center gap-2">
-                          <a
-                            href="https://wa.me/254765440035"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-950/80 px-5 py-3 font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                          >
-                            <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                            {t("whatsappBeta.cta")}
-                          </a>
-                          <p className="text-sm text-white">{t("whatsappBeta.description")}</p>
-                        </div>
-
-                        {/* Trust Indicators */}
-                        <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 pt-4 pb-8 md:pb-4 md:pt-6 text-white/90 text-xs md:text-sm">
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4" />
-                            <span>{t("hero.trustMembers")}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="h-4 w-4" />
-                            <span>{t("hero.trustTransparent")}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4" />
-                            <span>{t("hero.trustOwned")}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {/* Slide Indicators - Hidden */}
-              <div className="hidden absolute bottom-8 left-1/2 -translate-x-1/2 z-30 gap-2">
-                {carouselSlides.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => goToSlide(index)}
-                    className={`transition-all duration-300 rounded-full ${
-                      index === currentSlide
-                        ? "w-12 h-3 bg-white shadow-lg"
-                        : "w-3 h-3 bg-white/50 hover:bg-white/75"
-                    }`}
-                    aria-label={`Go to slide ${index + 1}`}
-                  />
                 ))}
+              </nav>
+
+              <a href="https://app.menodao.org" target="_blank" rel="noopener noreferrer"
+                className="hidden min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#edf4ee] px-4 text-[15px] font-semibold text-[#10372e] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100 lg:inline-flex">
+                {t("nav.getStarted")}
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </a>
+
+              <button id="marketing-menu-toggle" type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label={t(mobileMenuOpen ? "nav.closeMenu" : "nav.menu")}
+                aria-expanded={mobileMenuOpen} aria-controls="marketing-mobile-nav"
+                className="grid size-11 shrink-0 place-items-center rounded-lg border border-white/30 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100 lg:hidden">
+                {mobileMenuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+              </button>
+            </div>
+
+            <nav id="marketing-mobile-nav" aria-label={t("nav.menu")}
+              className={`${mobileMenuOpen ? "block" : "hidden"} max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/20 px-5 pb-5 pt-2 sm:px-8 lg:hidden`}>
+              {marketingLinks.map(({ id, label }) => (
+                <a key={id} href={`#${id}`} onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center border-b border-white/15 px-1 py-2 text-base font-medium text-emerald-50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-100">
+                  {t(label)}
+                </a>
+              ))}
+              <a href="https://app.menodao.org" target="_blank" rel="noopener noreferrer"
+                className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edf4ee] px-4 text-base font-semibold text-[#10372e] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100">
+                {t("nav.getStarted")}
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </a>
+            </nav>
+          </header>
+
+          <section id="home" className="bg-[#edf4ee] text-slate-950">
+            <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 pb-8 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:pb-14 lg:pt-36">
+              <div>
+                <h1 className="max-w-xl text-balance font-outfit text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:text-[3.75rem]">
+                  {t("hero.headline")}
+                </h1>
+                <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-700 sm:text-lg">
+                  {t("hero.subheadline")}
+                </p>
+                <div className="mt-7 grid gap-2.5 min-[430px]:flex min-[430px]:flex-wrap min-[430px]:items-center min-[430px]:gap-3">
+                  <a href="https://app.menodao.org" target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-800 px-5 font-semibold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">
+                    {t("hero.ctaText")}
+                  </a>
+                  <a href="https://wa.me/254743178950?text=Hi%20MenoDAO%2C%20I%20need%20treatment%20support" target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center rounded-lg border border-emerald-900/30 px-5 font-semibold text-emerald-950 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">
+                    {t("hero.ctaSecondary")}
+                  </a>
+                </div>
+                <div className="mt-6 border-t border-emerald-950/15 pt-4">
+                  <a href="https://wa.me/254765440035" target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-2 font-semibold text-emerald-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">
+                    <MessageCircle aria-hidden="true" className="h-5 w-5" />
+                    {t("whatsappBeta.cta")}
+                  </a>
+                  <p className="text-sm text-slate-700">{t("whatsappBeta.description")}</p>
+                </div>
+              </div>
+              <figure className="min-w-0">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-emerald-100 lg:aspect-[5/4]">
+                  <Image src="/clinic-hero.webp" alt="" fill priority unoptimized
+                    className="object-cover" />
+                </div>
+                <figcaption className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-slate-700">
+                  <span>{t("hero.servingBadge")}</span>
+                  <span>{t("hero.partneredClinics", { count: partnerClinics.length })}</span>
+                </figcaption>
+              </figure>
+            </div>
+            <div className="border-t border-emerald-950/15">
+              <div className="mx-auto flex max-w-7xl flex-wrap gap-x-8 gap-y-2 px-5 py-4 text-sm font-medium text-emerald-950 sm:px-8">
+                <span>{t("hero.trustMembers")}</span>
+                <span>{t("hero.trustTransparent")}</span>
+                <span>{t("hero.trustOwned")}</span>
               </div>
             </div>
           </section>
 
           {/* M-Pesa Trust Badge Section */}
-          <section className="py-8 bg-gradient-to-r from-green-50 to-emerald-50 border-y-2 border-green-200">
+          <section className="border-b border-slate-200 bg-white py-6">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col md:flex-row items-center justify-center gap-6 text-center md:text-left">
                 <div className="flex items-center gap-3">
@@ -627,7 +259,7 @@ export default function Home() {
           </section>
 
           {/* How It Works */}
-          <section id="how-it-works" className="py-20 md:py-28 bg-white">
+          <section id="how-it-works" className="scroll-mt-20 py-20 md:py-28 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-12 md:mb-16">
                 <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block">
@@ -635,7 +267,7 @@ export default function Home() {
                 </span>
                 <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 mt-4 leading-tight font-outfit">
                   {t("howItWorks.title")}{" "}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-green-500">
+                  <span className="text-emerald-800">
                     {t("howItWorks.titleHighlight")}
                   </span>
                 </h2>
@@ -1317,9 +949,9 @@ export default function Home() {
                 </div>
 
                 {/* Money Safety Card */}
-                <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-8 border-2 border-purple-200">
+                <div className="rounded-2xl border border-emerald-900/15 bg-emerald-50 p-8">
                   <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center">
+                    <div className="w-12 h-12 bg-emerald-800 rounded-full flex items-center justify-center">
                       <Shield className="h-6 w-6 text-white" />
                     </div>
                     <h3 className="text-2xl font-bold text-gray-900">
@@ -1328,7 +960,7 @@ export default function Home() {
                   </div>
                   <div className="space-y-4">
                     <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-purple-600 shrink-0 mt-1" />
+                      <CheckCircle2 className="h-5 w-5 text-emerald-800 shrink-0 mt-1" />
                       <div>
                         <p className="font-semibold text-gray-900">
                           {t("chamaRules.treasuryTitle")}
@@ -1339,7 +971,7 @@ export default function Home() {
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-purple-600 shrink-0 mt-1" />
+                      <CheckCircle2 className="h-5 w-5 text-emerald-800 shrink-0 mt-1" />
                       <div>
                         <p className="font-semibold text-gray-900">
                           {t("chamaRules.auditedTitle")}
@@ -1524,7 +1156,7 @@ export default function Home() {
           </section>
 
           {/* About Section */}
-          <section id="about" className="py-20 md:py-32 bg-white">
+          <section id="about" className="scroll-mt-20 py-20 md:py-32 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-12 md:mb-16">
                 <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block mb-4">
@@ -1589,7 +1221,7 @@ export default function Home() {
           </section>
 
           {/* Services Section */}
-          <section id="services" className="py-20 md:py-32 bg-[#F8FAFC]">
+          <section id="services" className="scroll-mt-20 py-20 md:py-32 bg-[#F8FAFC]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-12 md:mb-16">
                 <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block mb-4">
@@ -1803,7 +1435,7 @@ export default function Home() {
           </section>
 
           {/* Gallery Section */}
-          <section id="gallery" className="py-20 md:py-32 bg-white">
+          <section id="gallery" className="scroll-mt-20 py-20 md:py-32 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-12 md:mb-16">
                 <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block mb-4">
@@ -1827,7 +1459,7 @@ export default function Home() {
           </section>
 
           {/* Contact Section */}
-          <section id="contact" className="py-20 md:py-32 bg-[#F8FAFC]">
+          <section id="contact" className="scroll-mt-20 py-20 md:py-32 bg-[#F8FAFC]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-12 md:mb-16">
                 <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block mb-4">
