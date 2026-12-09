@@ -145,72 +145,66 @@ export default function StaffDashboardPage() {
     <div className="space-y-6">
       {currentScreen === "overview" && (
         <div className="space-y-8">
-          <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Dashboard Overview
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
+              Patient check-in
             </h1>
             <button
               onClick={() => setCurrentScreen("checkin")}
-              className="bg-emerald-600 text-white py-3 px-8 rounded-2xl font-bold shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 hover:shadow-emerald-600/30 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+              className="min-h-11 rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
             >
-              Start New Check-In
+              Start check-in
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-              <p className="text-sm font-semibold text-gray-500 uppercase mb-1">
+          <div className="grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-2 dark:border-gray-700 dark:bg-gray-700">
+            <div className="bg-white p-4 dark:bg-gray-800">
+              <p className="mb-1 text-sm font-medium text-slate-600 dark:text-slate-300">
                 Branch Members
               </p>
-              <p className="text-3xl font-bold text-emerald-600">
+              <p className="text-2xl font-semibold tabular-nums text-slate-950 dark:text-white">
                 {stats?.branchMemberCount || 0}
               </p>
             </div>
-            <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-              <p className="text-sm font-semibold text-gray-500 uppercase mb-1">
+            <div className="bg-white p-4 dark:bg-gray-800">
+              <p className="mb-1 text-sm font-medium text-slate-600 dark:text-slate-300">
                 Pending Claims
               </p>
-              <p className="text-3xl font-bold text-yellow-600">
+              <p className="text-2xl font-semibold tabular-nums text-slate-950 dark:text-white">
                 {stats?.totalClaimsPending || 0}
               </p>
             </div>
-            <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-              <p className="text-sm font-semibold text-gray-500 uppercase mb-1">
-                Active Staff
-              </p>
-              <p className="text-3xl font-bold text-green-600">Online</p>
-            </div>
           </div>
 
-          <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
-            <h2 className="text-lg font-bold text-gray-900 mb-6">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+            <h2 className="mb-4 text-lg font-semibold text-slate-950 dark:text-white">
               Upcoming Clinics
             </h2>
             <div className="space-y-4">
               {!stats?.upcomingCamps || stats.upcomingCamps.length === 0 ? (
-                <p className="text-gray-400 text-center py-4">
+                <p className="py-4 text-sm text-slate-600 dark:text-slate-300">
                   No upcoming clinics scheduled
                 </p>
               ) : (
                 stats.upcomingCamps.map((camp: DashboardCamp) => (
                   <div
                     key={camp.id}
-                    className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl"
+                    className="flex items-center justify-between gap-4 border-t border-slate-100 py-4 dark:border-gray-700"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-white rounded-xl shadow-sm flex items-center justify-center text-emerald-600 font-bold">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-emerald-50 font-semibold tabular-nums text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
                         {new Date(camp.startDate).getDate()}
                       </div>
                       <div>
-                        <p className="font-bold text-gray-900">{camp.name}</p>
-                        <p className="text-sm text-gray-500">{camp.venue}</p>
+                        <p className="font-semibold text-slate-950 dark:text-white">{camp.name}</p>
+                        <p className="text-sm text-slate-600 dark:text-slate-300">{camp.venue}</p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-emerald-600">
+                      <p className="font-semibold tabular-nums text-emerald-800 dark:text-emerald-300">
                         {camp.expectedMembers}
                       </p>
-                      <p className="text-xs text-gray-400 uppercase font-semibold">
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
                         Registered
                       </p>
                     </div>

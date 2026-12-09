@@ -224,3 +224,22 @@ html {
     transform: translateX(100%);
   }
 }
+
+/* Locally hosted so the navigation never depends on a third-party font request. */
+@font-face {
+  font-family: "MenoDAO Navigation";
+  src: url("/fonts/outfit-latin-var.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.meno-marketing-nav {
+  font-family: "MenoDAO Navigation", system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.meno-marketing-nav) {
+    scroll-behavior: auto;
+  }
+}

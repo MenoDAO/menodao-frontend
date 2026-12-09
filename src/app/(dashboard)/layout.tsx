@@ -94,41 +94,18 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
       {/* Top Navigation */}
       <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
-        <div className="w-full mx-auto px-3 sm:px-6 lg:px-20">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link
               href="/dashboard"
-              className="flex items-center gap-2 shrink-0"
+              className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400"
             >
-              <img src="/logo.png" alt="MenoDAO" className="w-9 h-9" />
-              <span className="font-bold text-lg text-gray-900 dark:text-white font-outfit hidden sm:block">
+              <img src="/logo.png" alt="" className="size-9 rounded-md bg-white p-1" />
+              <span className="text-lg font-semibold tracking-tight text-gray-950 dark:text-white">
                 MenoDAO
               </span>
             </Link>
-
-            {/* Desktop Nav — evenly spread across available space */}
-            <nav className="hidden md:flex flex-1 items-center justify-evenly mx-4 overflow-hidden gap-0.5">
-              {navItemDefs.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    data-tour={item.dataTour}
-                    className={`flex items-center gap-1 whitespace-nowrap px-1.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                      isActive
-                        ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400"
-                        : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    {t(item.labelKey)}
-                  </Link>
-                );
-              })}
-            </nav>
 
             {/* User Menu */}
             <div className="flex items-center gap-2 shrink-0">
@@ -184,6 +161,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="md:hidden p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 rounded-lg"
                 aria-label={t("nav.menu")}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="member-mobile-nav"
               >
                 {mobileMenuOpen ? (
                   <X className="w-6 h-6" />
@@ -193,11 +172,34 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           </div>
+          <nav aria-label="Member navigation" className="hidden md:flex items-center flex-wrap gap-1 border-t border-slate-100 py-2 dark:border-gray-700">
+            {navItemDefs.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  data-tour={item.dataTour}
+                  className={`flex min-h-10 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-emerald-700 ${
+                    isActive
+                      ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400"
+                      : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  {t(item.labelKey)}
+                </Link>
+              );
+            })}
+          </nav>
+
         </div>
 
         {/* Mobile Nav */}
         {mobileMenuOpen && (
-          <nav className="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-2">
+          <nav id="member-mobile-nav" aria-label="Member navigation" className="md:hidden max-h-[65vh] overflow-y-auto border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-2">
             {/* User Info */}
             <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700 mb-2">
               <p className="text-sm font-medium text-gray-900 dark:text-white">
@@ -210,14 +212,15 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
             {navItemDefs.map((item) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href;
+              const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? "page" : undefined}
                   data-tour={item.dataTour}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-3 text-sm font-medium ${
+                  className={`flex items-center gap-3 px-4 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700 ${
                     isActive
                       ? "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400"
                       : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -245,7 +248,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="w-full mx-auto px-3 sm:px-4 lg:px-6 py-8">
+      <main className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
         {children}
       </main>
 
