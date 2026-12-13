@@ -25,6 +25,7 @@ import {
   ClipboardCheck,
   BookOpen,
   MessageCircle,
+  Smartphone,
   MessagesSquare,
   Mic,
   Ticket,
@@ -58,6 +59,7 @@ const navItems = [
   { href: "/admin/alerts", label: "Alerts", icon: Bell },
   { href: "/admin/whatsapp", label: "WhatsApp bot", icon: MessageCircle },
   { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
+  { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp", icon: Smartphone },
   { href: "/admin/conversations", label: "Conversations", icon: MessagesSquare },
   { href: "/admin/voice-metrics", label: "Voice metrics", icon: Mic },
   { href: "/admin/brand-context", label: "Brand Context", icon: BookOpen },
@@ -70,7 +72,7 @@ const navGroups = [
   { label: "Overview", routes: ["/admin", "/admin/data-room", "/admin/metrics"] },
   { label: "Care operations", routes: ["/admin/operations", "/admin/users", "/admin/clinics", "/admin/booking", "/admin/vouchers", "/admin/field-data"] },
   { label: "Finance", routes: ["/admin/payments", "/admin/withdrawals"] },
-  { label: "Communications", routes: ["/admin/alerts", "/admin/whatsapp", "/admin/conversations", "/admin/voice-metrics", "/admin/brand-context", "/admin/foundation"] },
+  { label: "Communications", routes: ["/admin/alerts", "/admin/whatsapp", "/admin/clinic-whatsapp", "/admin/conversations", "/admin/voice-metrics", "/admin/brand-context", "/admin/foundation"] },
   { label: "Administration", routes: ["/admin/audit", "/admin/admins", "/admin/settings"] },
 ];
 

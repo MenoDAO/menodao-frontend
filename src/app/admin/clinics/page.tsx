@@ -17,6 +17,11 @@ import {
   GitBranch,
 } from "lucide-react";
 import { ClinicLocationPicker } from "@/components/ClinicLocationPicker";
+import {
+  AdminClinicWhatsappModal,
+  ClinicWhatsappSection,
+} from "@/components/whatsapp/AdminClinicWhatsapp";
+import { useAdminStore } from "@/lib/admin-store";
 
 type StatusFilter = "" | "PENDING" | "APPROVED" | "SUSPENDED" | "REJECTED";
 
@@ -58,6 +63,10 @@ export default function AdminClinicsPage() {
   const [editingClinic, setEditingClinic] = useState<AdminClinic | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [branchParentId, setBranchParentId] = useState<string | null>(null);
+  // Onboarding: once a clinic is approved, offer to link its WhatsApp number.
+  const [linkClinic, setLinkClinic] = useState<AdminClinic | null>(null);
+  const { admin } = useAdminStore();
+  const canLinkWhatsapp = admin?.role === "SUPER_ADMIN";
   const [toast, setToast] = useState<{
     message: string;
     type: "success" | "error";
@@ -71,12 +80,16 @@ export default function AdminClinicsPage() {
 
   const approveMutation = useMutation({
     mutationFn: (id: string) => adminApi.approveClinic(id),
-    onSuccess: (data) => {
+    onSuccess: (data, id) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "clinics"] });
       setToast({
         message: data.message || "Clinic approved successfully",
         type: "success",
       });
+      const approved = clinics?.find((clinic) => clinic.id === id) ?? null;
+      if (approved && approved.status === "PENDING" && canLinkWhatsapp) {
+        setLinkClinic({ ...approved, status: "APPROVED" });
+      }
       setSelectedClinic(null);
     },
     onError: () => {
@@ -324,6 +337,8 @@ export default function AdminClinicsPage() {
                 </Section>
               </div>
 
+              <ClinicWhatsappSection clinic={selectedClinic} />
+
               {/* Branches */}
               <ClinicBranchesSection
                 clinicId={selectedClinic.id}
@@ -452,12 +467,23 @@ export default function AdminClinicsPage() {
             setShowCreateForm(false);
             setBranchParentId(null);
           }}
-          onSuccess={(msg) => {
+          onSuccess={(msg, created) => {
             setToast({ message: msg, type: "success" });
             setShowCreateForm(false);
             setBranchParentId(null);
+            if (created?.status === "APPROVED" && canLinkWhatsapp) {
+              setLinkClinic(created);
+            }
           }}
           initialParentClinicId={branchParentId ?? undefined}
+        />
+      )}
+
+      {linkClinic && (
+        <AdminClinicWhatsappModal
+          clinic={linkClinic}
+          intro="The clinic is ready. Link the WhatsApp number its patients message so MenoAI can answer them. You can also do this later from the clinic's details."
+          onClose={() => setLinkClinic(null)}
         />
       )}
     </div>
@@ -1026,7 +1052,7 @@ function AdminClinicCreateForm({
   initialParentClinicId,
 }: {
   onClose: () => void;
-  onSuccess: (msg: string) => void;
+  onSuccess: (msg: string, created?: AdminClinic) => void;
   initialParentClinicId?: string;
 }) {
   const queryClient = useQueryClient();
@@ -1041,7 +1067,7 @@ function AdminClinicCreateForm({
     mutationFn: (data: Record<string, unknown>) => adminApi.createClinic(data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "clinics"] });
-      onSuccess(`Clinic "${data.name}" created successfully`);
+      onSuccess(`Clinic "${data.name}" created successfully`, data);
     },
     onError: (err: Error) => {
       // Try to parse field-level validation errors from the message

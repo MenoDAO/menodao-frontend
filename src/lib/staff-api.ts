@@ -373,6 +373,32 @@ class StaffApiClient {
     return this.request<Staff>("/staff/profile");
   }
 
+  async getClinicWhatsapp() {
+    return this.request<{ session: StaffClinicNumber | null }>(
+      "/staff/whatsapp",
+    );
+  }
+
+  async linkClinicWhatsapp() {
+    return this.request<{ session: StaffClinicNumber }>("/staff/whatsapp", {
+      method: "POST",
+    });
+  }
+
+  async clinicWhatsappQr(id: string) {
+    return this.request<{ qr: string | null }>(`/staff/whatsapp/${id}/qr`);
+  }
+
+  async clinicWhatsappPairingCode(id: string, phoneNumber?: string) {
+    return this.request<{ pairingCode: string; status: string }>(
+      `/staff/whatsapp/${id}/pairing-code`,
+      {
+        method: "POST",
+        body: JSON.stringify(phoneNumber ? { phoneNumber } : {}),
+      },
+    );
+  }
+
   async getActivity(limit = 20) {
     return this.request<{ items: ActivityItem[] }>(
       `/staff/activity?limit=${limit}`,
@@ -807,6 +833,15 @@ export interface PatientHistory {
 }
 
 export const staffApi = new StaffApiClient();
+
+export interface StaffClinicNumber {
+  id: string;
+  label: string | null;
+  phoneNumber: string | null;
+  status: string;
+  lastConnectedAt: string | null;
+  liveStatus: string | null;
+}
 
 export interface StaffAppointment {
   id: string;

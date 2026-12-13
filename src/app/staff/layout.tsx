@@ -21,6 +21,7 @@ const staffNavigation = [
   { href: "/staff/history", label: "History" },
   { href: "/staff/claims", label: "Claims" },
   { href: "/staff/communication", label: "Communication" },
+  { href: "/staff/whatsapp", label: "WhatsApp" },
   { href: "/staff/settings", label: "Settings" },
 ];
 
