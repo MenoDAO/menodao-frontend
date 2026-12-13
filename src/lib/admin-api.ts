@@ -814,6 +814,58 @@ class AdminApiClient {
     );
   }
 
+  // ─── Clinic WhatsApp numbers (OpenWA gateway) ──────────────────────────────
+
+  async listClinicNumbers() {
+    return this.request<ClinicNumber[]>("/admin/whatsapp/openwa/sessions");
+  }
+
+  async listClinicNumberShards() {
+    return this.request<ClinicNumberShard[]>("/admin/whatsapp/openwa/shards");
+  }
+
+  async clinicNumberForClinic(clinicId: string) {
+    return this.request<{ session: ClinicNumberDetail | null }>(
+      `/admin/whatsapp/openwa/clinics/${clinicId}`,
+    );
+  }
+
+  async linkClinicNumber(body: { clinicId?: string; label?: string }) {
+    return this.request<ClinicNumber>("/admin/whatsapp/openwa/sessions", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  async getClinicNumber(id: string) {
+    return this.request<ClinicNumberDetail>(
+      `/admin/whatsapp/openwa/sessions/${id}`,
+    );
+  }
+
+  async clinicNumberQr(id: string) {
+    return this.request<{ qr: string | null }>(
+      `/admin/whatsapp/openwa/sessions/${id}/qr`,
+    );
+  }
+
+  async clinicNumberPairingCode(id: string, phoneNumber?: string) {
+    return this.request<{ pairingCode: string; status: string }>(
+      `/admin/whatsapp/openwa/sessions/${id}/pairing-code`,
+      {
+        method: "POST",
+        body: JSON.stringify(phoneNumber ? { phoneNumber } : {}),
+      },
+    );
+  }
+
+  async restartClinicNumber(id: string) {
+    return this.request<ClinicNumber>(
+      `/admin/whatsapp/openwa/sessions/${id}/start`,
+      { method: "POST" },
+    );
+  }
+
   // ─── Bot WhatsApp instances ───────────────────────────────────────────────
 
   async listWhatsappInstances() {
@@ -1238,6 +1290,35 @@ export interface PaginatedResponse<T> {
     limit: number;
     totalPages: number;
   };
+}
+
+export interface ClinicNumber {
+  id: string;
+  provider: string;
+  providerId: string;
+  label: string | null;
+  phoneNumber: string | null;
+  status: string;
+  gatewayUrl: string | null;
+  clinicId: string | null;
+  clinic?: { id: string; name: string } | null;
+  lastCheckedAt: string | null;
+  lastConnectedAt: string | null;
+  createdAt: string;
+}
+
+export interface ClinicNumberDetail extends ClinicNumber {
+  live?: { status?: string; lastError?: string | null } | null;
+  liveError?: string;
+}
+
+export interface ClinicNumberShard {
+  name: string;
+  url: string;
+  sessions: number;
+  capacity: number;
+  reachable: boolean;
+  live?: { total: number; ready: number; disconnected: number; rssMb?: number };
 }
 
 export interface AdminWhatsappInstance {
