@@ -16,15 +16,19 @@ import {
   X,
   BarChart3,
   Building2,
+  CalendarDays,
   Wallet,
   HeartPulse,
   Landmark,
   Wrench,
   ClipboardList,
+  ClipboardCheck,
   BookOpen,
   MessageCircle,
   Smartphone,
   MessagesSquare,
+  Mic,
+  Ticket,
 } from "lucide-react";
 import { useState } from "react";
 import { PasskeyEnrollPrompt } from "@/components/PasskeyEnrollPrompt";
@@ -49,14 +53,18 @@ const navItems = [
   { href: "/admin/metrics", label: "Site traffic", icon: BarChart3 },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/clinics", label: "Clinics", icon: Building2 },
+  { href: "/admin/booking", label: "Booking setup", icon: CalendarDays },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
   { href: "/admin/alerts", label: "Alerts", icon: Bell },
   { href: "/admin/whatsapp", label: "WhatsApp bot", icon: MessageCircle },
+  { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
   { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp", icon: Smartphone },
   { href: "/admin/conversations", label: "Conversations", icon: MessagesSquare },
+  { href: "/admin/voice-metrics", label: "Voice metrics", icon: Mic },
   { href: "/admin/brand-context", label: "Brand Context", icon: BookOpen },
   { href: "/admin/foundation", label: "Foundation site", icon: BookOpen },
+  { href: "/admin/vouchers", label: "Care vouchers", icon: Ticket },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ] as const;
 

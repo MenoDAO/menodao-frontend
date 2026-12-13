@@ -200,6 +200,7 @@ export function AppointmentsPanel({
   data: CareIntelligenceDashboard["appointments"];
 }) {
   if (!data) return null;
+  const whatsapp = data.whatsappBooking;
   return (
     <section className="rounded-2xl border border-gray-700 bg-gray-800 p-5">
       <h2 className="text-lg font-semibold text-white">Appointments</h2>
@@ -214,6 +215,29 @@ export function AppointmentsPanel({
         <ImpactStat label="Kept rate" value={formatPct(data.keptRate)} />
         <ImpactStat label="No-show rate" value={formatPct(data.noShowRate)} />
       </div>
+      {whatsapp && (
+        <div className="mt-6 border-t border-gray-700 pt-5">
+          <h3 className="text-base font-semibold text-white">WhatsApp booking</h3>
+          <p className="mt-1 text-sm text-gray-400">
+            Attempts started in the selected period, with their latest outcomes.
+            Repeat attendance measures patients who attended more than one booking in this group.
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <ImpactStat label="Started" value={formatNumber(whatsapp.started)} />
+            <ImpactStat label="Booked" value={formatNumber(whatsapp.booked)} />
+            <ImpactStat label="Attended" value={formatNumber(whatsapp.attended)} />
+            <ImpactStat label="Visits completed" value={formatNumber(whatsapp.completedVisits)} />
+            <ImpactStat label="In progress" value={formatNumber(whatsapp.inProgress)} />
+            <ImpactStat label="Abandoned" value={formatNumber(whatsapp.abandoned)} />
+            <ImpactStat label="Stopped before booking" value={formatNumber(whatsapp.stopped)} />
+            <ImpactStat label="Cancelled after booking" value={formatNumber(whatsapp.cancelledBookings)} />
+            <ImpactStat label="No-shows" value={formatNumber(whatsapp.noShows)} />
+            <ImpactStat label="Booking conversion" value={formatPct(whatsapp.conversionRate)} />
+            <ImpactStat label="Booking drop-off" value={formatPct(whatsapp.dropOffRate)} />
+            <ImpactStat label="Repeat attendance" value={formatPct(whatsapp.repeatAttendanceRate)} />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -385,6 +409,24 @@ export function Sustainability({ data }: { data: CareIntelligenceDashboard["sust
           <dd className="text-lg text-white">{formatKes(data.subsidyPerTreatment)}</dd>
         </div>
       </dl>
+      {data.stkRevenue && (
+        <div className="mt-5 border-t border-gray-700 pt-4">
+          <h3 className="text-sm font-semibold text-white">Membership payments by checkout channel</h3>
+          <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {[
+              { label: "WhatsApp STK", amount: data.stkRevenue.whatsappKes, count: data.stkRevenue.whatsappPayments },
+              { label: "Web STK", amount: data.stkRevenue.webKes, count: data.stkRevenue.webPayments },
+              { label: "M-Pesa without a recorded channel", amount: data.stkRevenue.unattributedKes, count: data.stkRevenue.unattributedPayments },
+            ].map(({ label, amount, count }) => (
+              <div key={label}>
+                <dt className="text-xs text-gray-400">{label}</dt>
+                <dd className="text-lg text-white">{formatKes(amount)}</dd>
+                <dd className="text-xs text-gray-400">{formatNumber(count)} completed payments</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
       {data.unitImpact && (
         <p className="mt-4 text-sm text-emerald-300">
           KSh 1,000 of sustainable funding currently corresponds to{" "}

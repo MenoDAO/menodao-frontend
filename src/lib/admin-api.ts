@@ -475,6 +475,122 @@ class AdminApiClient {
     return this.request<AdminClinic[]>(`/admin/clinics/${id}/branches`);
   }
 
+  // Booking configuration (doctors, availability, hours, durations, calendars)
+  async listBookingProcedures() {
+    return this.request<{ procedures: AdminBookingProcedure[] }>(
+      "/admin/booking/procedures",
+    );
+  }
+
+  async updateProcedureDuration(id: string, durationMinutes: number) {
+    return this.request<{ procedure: AdminBookingProcedure }>(
+      `/admin/booking/procedures/${id}/duration`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ durationMinutes }),
+      },
+    );
+  }
+
+  async listDoctors(clinicId: string) {
+    return this.request<{ doctors: AdminDoctor[] }>(
+      `/admin/booking/clinics/${clinicId}/doctors`,
+    );
+  }
+
+  async createDoctor(
+    clinicId: string,
+    data: Partial<AdminDoctor> & { name: string },
+  ) {
+    return this.request<{ doctor: AdminDoctor }>(
+      `/admin/booking/clinics/${clinicId}/doctors`,
+      { method: "POST", body: JSON.stringify(data) },
+    );
+  }
+
+  async updateDoctor(id: string, data: Partial<AdminDoctor>) {
+    return this.request<{ doctor: AdminDoctor }>(
+      `/admin/booking/doctors/${id}`,
+      { method: "PATCH", body: JSON.stringify(data) },
+    );
+  }
+
+  async deleteDoctor(id: string) {
+    return this.request<{ ok: boolean }>(`/admin/booking/doctors/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  async setDoctorAvailability(
+    id: string,
+    items: Array<{
+      dayOfWeek: number;
+      startTime: string;
+      endTime: string;
+      isActive?: boolean;
+    }>,
+  ) {
+    return this.request<{ availability: DoctorAvailability[] }>(
+      `/admin/booking/doctors/${id}/availability`,
+      { method: "PUT", body: JSON.stringify({ items }) },
+    );
+  }
+
+  async listClinicHours(clinicId: string) {
+    return this.request<{ hours: ClinicOperatingHour[] }>(
+      `/admin/booking/clinics/${clinicId}/hours`,
+    );
+  }
+
+  async setClinicHours(
+    clinicId: string,
+    items: Array<{
+      dayOfWeek: number;
+      openTime?: string | null;
+      closeTime?: string | null;
+      isClosed?: boolean;
+    }>,
+  ) {
+    return this.request<{ hours: ClinicOperatingHour[] }>(
+      `/admin/booking/clinics/${clinicId}/hours`,
+      { method: "PUT", body: JSON.stringify({ items }) },
+    );
+  }
+
+  async getCalendarProviders() {
+    return this.request<{
+      google: { configured: boolean; clientId: string | null };
+      microsoft: { configured: boolean; clientId: string | null };
+    }>("/admin/calendar/providers");
+  }
+
+  async startCalendarConnect(
+    ownerType: "DOCTOR" | "CLINIC",
+    ownerId: string,
+    provider: "GOOGLE" | "MICROSOFT",
+  ) {
+    const params = new URLSearchParams({
+      ownerType,
+      ownerId,
+      provider,
+    });
+    return this.request<{ url: string }>(
+      `/admin/calendar/connect?${params.toString()}`,
+    );
+  }
+
+  async disconnectCalendar(
+    ownerType: "DOCTOR" | "CLINIC",
+    ownerId: string,
+    provider: "GOOGLE" | "MICROSOFT",
+  ) {
+    const params = new URLSearchParams({ provider });
+    return this.request<{ ok: boolean }>(
+      `/admin/calendar/${ownerType}/${ownerId}?${params.toString()}`,
+      { method: "DELETE" },
+    );
+  }
+
   // Payments
   async listPayments(params: {
     page?: number;
@@ -664,6 +780,13 @@ class AdminApiClient {
   async getSmsMetrics(days = 30) {
     return this.request<SmsMetricsResponse>(
       `/admin/stats/sms-metrics?days=${days}`,
+    );
+  }
+
+  // Voice Metrics
+  async getVoiceMetrics(days = 30) {
+    return this.request<VoiceMetricsResponse>(
+      `/admin/stats/voice-metrics?days=${days}`,
     );
   }
 
@@ -1065,11 +1188,47 @@ class AdminApiClient {
     );
   }
 
+  async bulkDeleteBrandContext(ids: string[]) {
+    return this.request<{ deleted: number }>(
+      "/admin/brand-context/documents/bulk-delete",
+      {
+        method: "POST",
+        body: JSON.stringify({ ids }),
+      },
+    );
+  }
+
   async importBrandContext(body: ImportBrandContextBody) {
     return this.request<ImportBrandContextResult>("/admin/brand-context/import", {
       method: "POST",
       body: JSON.stringify(body),
     });
+  }
+
+  /**
+   * Uploads one context file. The backend accepts a single file per request
+   * (multipart), extracts it into retrievable sections, keeps the raw bytes in
+   * S3 and returns a summary. Archives such as zips are expanded server-side
+   * into one document per entry.
+   */
+  async uploadBrandContextFile(
+    file: File,
+    fields?: { kind?: string; title?: string; active?: boolean },
+  ) {
+    const form = new FormData();
+    form.append("file", file);
+    if (fields?.kind) form.append("kind", fields.kind);
+    if (fields?.title) form.append("title", fields.title);
+    if (fields?.active !== undefined) {
+      form.append("active", String(fields.active));
+    }
+    // requestForm keeps the browser-managed multipart boundary; `request`
+    // would pin Content-Type: application/json and the upload would be
+    // unparseable.
+    return this.requestForm<ContextFileIngestResult>(
+      "/admin/brand-context/files",
+      { method: "POST", body: form },
+    );
   }
 
   async listBrandContextVersions(id: string) {
@@ -1089,12 +1248,236 @@ class AdminApiClient {
   }
 
   async previewBrandContext(query: string, kind?: string, topK?: number) {
-    const params = new URLSearchParams({ query });
-    if (kind) params.set("kind", kind);
-    if (topK) params.set("topK", String(topK));
-    return this.request<BrandContextPreview>(
-      `/admin/brand-context/preview?${params.toString()}`,
+    // The backend declares @Post('preview') with a JSON body, so the preview
+    // must go through a POST rather than a query-string GET.
+    return this.request<BrandContextPreview>("/admin/brand-context/preview", {
+      method: "POST",
+      body: JSON.stringify({ query, kind, topK }),
+    });
+  }
+
+  // ─── Restricted WhatsApp field-data collection ────────────────────────────
+
+  async listFieldDataContributors() {
+    return this.request<FieldContributor[]>("/admin/field-data/contributors");
+  }
+
+  async createFieldDataContributor(body: {
+    phoneNumber: string;
+    displayName: string;
+    role?: FieldContributorRole;
+    organization?: string;
+  }) {
+    return this.request<FieldContributor>("/admin/field-data/contributors", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+
+  async updateFieldDataContributor(
+    id: string,
+    body: {
+      displayName?: string;
+      role?: FieldContributorRole;
+      organization?: string | null;
+      isActive?: boolean;
+    },
+  ) {
+    return this.request<FieldContributor>(
+      `/admin/field-data/contributors/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
     );
+  }
+
+  async deleteFieldDataContributor(id: string) {
+    return this.request<{ ok: true }>(`/admin/field-data/contributors/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  async listFieldDataSubmissions(
+    params: {
+      status?: FieldSubmissionStatus;
+      contributorId?: string;
+      limit?: number;
+    } = {},
+  ) {
+    const search = new URLSearchParams();
+    if (params.status) search.set("status", params.status);
+    if (params.contributorId) search.set("contributorId", params.contributorId);
+    if (params.limit) search.set("limit", String(params.limit));
+    const query = search.toString();
+    return this.request<FieldSubmission[]>(
+      `/admin/field-data/submissions${query ? `?${query}` : ""}`,
+    );
+  }
+
+  async getFieldDataSubmission(id: string) {
+    return this.request<FieldSubmission>(`/admin/field-data/submissions/${id}`);
+  }
+
+  /**
+   * Fetches restricted media as a Blob using the admin JWT. The media endpoint
+   * requires authentication, so a plain public URL is never exposed.
+   */
+  async getFieldDataMediaBlob(id: string): Promise<Blob> {
+    const headers: HeadersInit = {};
+    const token = this.getToken();
+    if (token) {
+      (headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${this.baseUrl}/admin/field-data/media/${id}`, {
+      headers,
+    });
+
+    if (!response.ok) {
+      let errorMessage = `HTTP ${response.status}`;
+      try {
+        const errorData = await response.json();
+        errorMessage = parseApiError(errorData, response.status, errorMessage)
+          .message;
+      } catch {
+        errorMessage = "Request failed";
+      }
+
+      if (response.status === 401 && typeof window !== "undefined") {
+        localStorage.removeItem("admin-auth-storage");
+        if (
+          window.location.pathname.startsWith("/admin") &&
+          window.location.pathname !== "/admin/login"
+        ) {
+          window.location.href = withCallbackUrl(
+            "/admin/login",
+            currentAppPath(),
+          );
+        }
+      }
+
+      throw new Error(errorMessage);
+    }
+
+    return response.blob();
+  }
+
+  async reviewFieldDataSubmission(
+    id: string,
+    body: {
+      status: "PROCESSED" | "REJECTED" | "NEEDS_REVIEW";
+      reviewNotes?: string;
+      extracted?: unknown;
+    },
+  ) {
+    return this.request<FieldSubmission>(
+      `/admin/field-data/submissions/${id}/review`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    );
+  }
+
+  async reparseFieldDataSubmission(id: string) {
+    return this.request<FieldSubmission>(
+      `/admin/field-data/submissions/${id}/reparse`,
+      { method: "POST" },
+    );
+  }
+
+  // Care vouchers (admin only)
+
+  async getVoucherStats() {
+    return this.request<VoucherStats>("/admin/vouchers/stats");
+  }
+
+  async listVouchers(
+    params: { status?: VoucherStatus; search?: string; limit?: number } = {},
+  ) {
+    const query = new URLSearchParams();
+    if (params.status) query.set("status", params.status);
+    if (params.search) query.set("search", params.search);
+    if (params.limit != null) query.set("limit", String(params.limit));
+    const suffix = query.toString();
+    return this.request<Voucher[]>(
+      `/admin/vouchers${suffix ? `?${suffix}` : ""}`,
+    );
+  }
+
+  async getVoucher(id: string) {
+    return this.request<Voucher>(`/admin/vouchers/${encodeURIComponent(id)}`);
+  }
+
+  async createVoucherBatch(body: {
+    count: number;
+    prefix?: string;
+    note?: string;
+    expiresAt?: string | null;
+  }) {
+    return this.request<{ batch: VoucherBatch; vouchers: Voucher[] }>(
+      "/admin/vouchers/batches",
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    );
+  }
+
+  async redeemVoucher(
+    id: string,
+    body: { redeemedBy?: string; notes?: string } = {},
+  ) {
+    return this.request<Voucher>(
+      `/admin/vouchers/${encodeURIComponent(id)}/redeem`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    );
+  }
+
+  async shareVoucher(id: string, channel: VoucherShareChannel) {
+    return this.request<Voucher>(
+      `/admin/vouchers/${encodeURIComponent(id)}/share`,
+      {
+        method: "POST",
+        body: JSON.stringify({ channel }),
+      },
+    );
+  }
+
+  async voidVoucher(id: string) {
+    return this.request<Voucher>(
+      `/admin/vouchers/${encodeURIComponent(id)}/void`,
+      { method: "POST" },
+    );
+  }
+
+  /** Public endpoint — deliberately called without an admin JWT. */
+  async verifyVoucher(code: string): Promise<VoucherVerification> {
+    const response = await fetch(
+      `${this.baseUrl}/public/foundation/vouchers/verify`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      },
+    );
+
+    if (!response.ok) {
+      let message = `HTTP ${response.status}`;
+      try {
+        const data = await response.json();
+        message = parseApiError(data, response.status, message).message;
+      } catch {
+        // Keep the HTTP status message when the body is not JSON.
+      }
+      throw new Error(message);
+    }
+
+    return (await response.json()) as VoucherVerification;
   }
 }
 
@@ -1380,6 +1763,60 @@ export interface AdminBotChatMessage {
   sentAt: string;
 }
 
+// ─── Restricted WhatsApp field-data collection ──────────────────────────────
+
+export type FieldContributorRole =
+  | "DOCTOR"
+  | "PHYSICIAN"
+  | "HEALTH_PERSONNEL"
+  | "NURSE";
+
+export interface FieldContributor {
+  id: string;
+  phoneNumber: string;
+  displayName: string;
+  role: FieldContributorRole;
+  organization: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type FieldSubmissionKind = "IMAGE" | "VIDEO" | "DOCUMENT" | "AUDIO";
+
+export type FieldSubmissionStatus =
+  | "PENDING"
+  | "PARSED"
+  | "NEEDS_REVIEW"
+  | "PROCESSED"
+  | "REJECTED";
+
+export interface FieldSubmission {
+  id: string;
+  contributorId: string;
+  contributor: FieldContributor;
+  memberId: string | null;
+  providerMessageId: string | null;
+  kind: FieldSubmissionKind;
+  mimeType: string;
+  fileKey: string;
+  fileSize: number;
+  originalFilename: string | null;
+  caption: string | null;
+  status: FieldSubmissionStatus;
+  confidence: number | null;
+  extracted: unknown;
+  summary: string | null;
+  parseError: string | null;
+  missingFields: string[];
+  needsAdminReview: boolean;
+  reviewedAt: string | null;
+  reviewerAdminId: string | null;
+  reviewNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AdminBrandContextDocument {
   id: string;
   kind: string;
@@ -1398,7 +1835,11 @@ export interface AdminBrandContextDocument {
 export interface CreateBrandContextBody {
   kind?: string;
   title?: string;
-  content: string;
+  /**
+   * The document body. Optional at the form level — the admin can supply a
+   * file instead, in which case it is extracted server-side.
+   */
+  content?: string;
   active?: boolean;
   source?: string;
   externalId?: string;
@@ -1420,6 +1861,41 @@ export interface ImportBrandContextResult {
   updated: number;
   deactivated: number;
   documents: AdminBrandContextDocument[];
+}
+
+/** Outcome of ingesting an uploaded context file. */
+export interface ContextFileIngestResult {
+  fileId: string;
+  filename: string;
+  /** How many retrievable sections the upload produced. */
+  sections: number;
+  created: number;
+  updated: number;
+  deactivated: number;
+  /** Archive entries that could not be turned into text. */
+  skipped: string[];
+  /** True when an identical title + content was already stored. */
+  duplicate: boolean;
+}
+
+/** A context file that has been uploaded and extracted (server-side record). */
+export interface AdminBrandContextFile {
+  id: string;
+  filename: string;
+  contentType: string;
+  byteSize: number;
+  sha256: string;
+  storageKey: string;
+  textStorageKey: string | null;
+  status: string;
+  extractError: string | null;
+  extractedAt: string | null;
+  sectionCount: number;
+  kind: string;
+  title: string | null;
+  uploadedByAdminId: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AdminBrandContextVersion {
@@ -1451,6 +1927,68 @@ export interface BrandContextPreview {
   }>;
   promptBlock: string;
   injectedChars: number;
+}
+
+// Care vouchers
+
+export type VoucherStatus = "ISSUED" | "REDEEMED" | "EXPIRED" | "VOID";
+
+export type VoucherShareChannel =
+  | "WHATSAPP"
+  | "FACEBOOK"
+  | "INSTAGRAM"
+  | "X"
+  | "TIKTOK"
+  | "REFERRAL"
+  | "OTHER";
+
+export interface VoucherBatch {
+  id: string;
+  name: string;
+  codePrefix: string;
+  note: string | null;
+  total: number;
+  createdByAdminId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Voucher {
+  id: string;
+  code: string;
+  batchId: string;
+  batch?: {
+    id: string;
+    name: string;
+    codePrefix: string;
+    note: string | null;
+  };
+  status: VoucherStatus;
+  issuedToName: string | null;
+  issuedToPhone: string | null;
+  issuedAt: string;
+  expiresAt: string | null;
+  redeemedAt: string | null;
+  redeemedByAdminId: string | null;
+  redemptionNotes: string | null;
+  sharedChannels: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VoucherStats {
+  total: number;
+  issued: number;
+  redeemed: number;
+  expired: number;
+  void: number;
+  shared: number;
+}
+
+export interface VoucherVerification {
+  valid: boolean;
+  status?: string;
+  redeemedAt?: string | null;
 }
 
 export const adminApi = new AdminApiClient(API_BASE_URL);
@@ -1631,6 +2169,27 @@ export interface SmsMetricsResponse {
   dailyBreakdown: { date: string; count: number }[];
 }
 
+export interface VoiceMetricsResponse {
+  days: number;
+  totalVoiceConversations: number;
+  averageConfidence: number | null;
+  lowConfidenceCount: number;
+  byDay: { date: string; count: number; avgConfidence: number | null }[];
+  recent: {
+    id: string;
+    occurredAt: string;
+    memberId: string | null;
+    sessionId: string | null;
+    isVoice: boolean;
+    transcriptLength: number | null;
+    detectedLanguage: string | null;
+    intent: string | null;
+    intentConfidence: number | null;
+    action: string | null;
+    audioDuration: number | null;
+  }[];
+}
+
 export interface AuditLogEntry {
   id: string;
   adminId: string;
@@ -1720,9 +2279,11 @@ export interface FoundationClinicCard {
 
 export interface FoundationImpactOverride {
   registeredMembers?: number | null;
-  contributingMembers?: number | null;
-  approvedFacilities?: number | null;
-  counties?: number | null;
+  peopleReached?: number | null;
+  peopleScreened?: number | null;
+  treatmentsDone?: number | null;
+  totalReferrals?: number | null;
+  campsConducted?: number | null;
 }
 
 export interface FoundationClinicOverride {
@@ -1734,9 +2295,11 @@ export interface FoundationClinicOverride {
 
 export interface FoundationImpactFigures {
   registeredMembers: number;
-  contributingMembers: number;
-  approvedFacilities: number;
-  counties: number;
+  peopleReached: number;
+  peopleScreened: number;
+  treatmentsDone: number;
+  totalReferrals: number;
+  campsConducted: number;
 }
 
 export type FoundationPlaybackRate = 0.5 | 0.75 | 1 | 1.25 | 1.5 | 2;
@@ -1799,9 +2362,11 @@ export interface FoundationNetwork {
   liveImpact: FoundationImpactFigures;
   publishedImpact: {
     registeredMembers: number | null;
-    contributingMembers: number | null;
-    approvedFacilities: number | null;
-    counties: number | null;
+    peopleReached: number | null;
+    peopleScreened: number | null;
+    treatmentsDone: number | null;
+    totalReferrals: number | null;
+    campsConducted: number | null;
   };
   impact: FoundationImpactFigures;
   clinics: FoundationClinicCard[];
@@ -1830,6 +2395,44 @@ export interface AdminInviteResult {
   admin: AdminUserRecord;
   inviteToken: string;
   expiresAt: string;
+}
+
+export interface AdminBookingProcedure {
+  id: string;
+  code: string;
+  name: string;
+  durationMinutes: number;
+  isActive: boolean;
+}
+
+export interface DoctorAvailability {
+  id: string;
+  doctorId: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActive: boolean;
+}
+
+export interface ClinicOperatingHour {
+  id: string;
+  clinicId: string;
+  dayOfWeek: number;
+  openTime: string | null;
+  closeTime: string | null;
+  isClosed: boolean;
+}
+
+export interface AdminDoctor {
+  id: string;
+  clinicId: string;
+  name: string;
+  title: string | null;
+  specialty: string | null;
+  isActive: boolean;
+  consultationMinutes: number;
+  bufferMinutes: number;
+  availability: DoctorAvailability[];
 }
 
 export interface SubscriptionRow {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { staffApi } from "@/lib/staff-api";
 import { useStaffStore } from "@/lib/staff-store";
 import { PasskeyManager } from "@/components/PasskeyManager";
@@ -46,6 +46,18 @@ export default function StaffSettingsPage() {
     queryFn: () => staffApi.getActivity(20),
   });
 
+  const { data: doctorAccess } = useQuery({
+    queryKey: ["staff", "doctor-whatsapp-pairing", profile?.id],
+    queryFn: () => staffApi.getDoctorPairingStatus(),
+    enabled: Boolean(profile?.id),
+    retry: false,
+  });
+
+  const pairing = useMutation({
+    mutationFn: () => staffApi.createDoctorPairing(),
+    gcTime: 0,
+  });
+
   useEffect(() => {
     if (profile && token) {
       setStaff(profile, token);
@@ -64,6 +76,36 @@ export default function StaffSettingsPage() {
           Your profile, clinic, sign-in, and recent activity
         </p>
       </div>
+
+      {doctorAccess?.enabled && (
+        <section className="space-y-3 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+          <h2 className="font-semibold text-gray-900 dark:text-white">Doctor WhatsApp access</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            Pair a 20-minute doctor session from the enrolled number.
+          </p>
+          <button
+            type="button"
+            disabled={pairing.isPending}
+            onClick={() => pairing.mutate()}
+            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          >
+            {pairing.isPending ? "Generating…" : "Generate pairing command"}
+          </button>
+          {pairing.data && (
+            <div className="space-y-2">
+              <p className="text-sm">Paste this command into the MenoAI WhatsApp chat within five minutes.</p>
+              <input
+                readOnly
+                aria-label="Doctor pairing command"
+                value={pairing.data.command}
+                onFocus={(event) => event.currentTarget.select()}
+                className="w-full rounded-lg border border-gray-300 bg-transparent p-2 font-mono text-sm dark:border-gray-600"
+              />
+            </div>
+          )}
+          {pairing.isError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">Pairing failed. Try again.</p>}
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
