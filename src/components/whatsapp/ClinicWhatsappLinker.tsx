@@ -13,12 +13,12 @@ import {
 } from "lucide-react";
 
 /**
- * Links a clinic's WhatsApp number to its MenoAI session.
+ * Links a WhatsApp number to its MenoAI session.
  *
  * The same panel serves the admin dashboard and a clinic admin in the staff
  * dashboard; only the API calls differ. Status is polled while linking, the
- * QR code is refreshed because WhatsApp rotates it, and the panel stops
- * polling once the phone is connected.
+ * QR code is refreshed because WhatsApp rotates it, and live status is
+ * checked less often once the phone is connected.
  */
 export interface ClinicWhatsappLinkerApi {
   /** Starts (or restarts) linking and returns the session id. */
@@ -126,10 +126,10 @@ export function ClinicWhatsappLinker({
     queryFn: () => api.status(sessionId as string),
     enabled: Boolean(sessionId),
     refetchInterval: (query) =>
-      query.state.data?.status === "CONNECTED" ? false : 3000,
+      query.state.data?.status === "CONNECTED" ? 15000 : 3000,
   });
   const current = status.data?.status ?? start.data?.status ?? "INITIALIZING";
-  const connected = current === "CONNECTED";
+  const connected = current === "CONNECTED" && !status.isError;
   const linking = Boolean(sessionId) && LINKING.has(current);
 
   const qr = useQuery({
@@ -159,7 +159,7 @@ export function ClinicWhatsappLinker({
       <div className={`rounded-xl border p-5 ${t.panel}`}>
         <p className={`text-sm ${t.muted}`}>
           Link the WhatsApp number your patients message. MenoAI will answer
-          from it. Keep the clinic phone nearby: you will scan a QR code or type
+          from it. Keep the phone nearby: you will scan a QR code or type
           a pairing code in WhatsApp under{" "}
           <strong className={t.text}>Settings → Linked devices</strong>.
         </p>
@@ -186,6 +186,21 @@ export function ClinicWhatsappLinker({
     );
   }
 
+  if (status.isError) {
+    return (
+      <div className={`rounded-xl border p-5 ${t.panel}`}>
+        <p className="text-sm text-red-400">{errorText(status.error)}</p>
+        <button
+          type="button"
+          className="mt-3 text-sm font-medium text-emerald-500"
+          onClick={() => void status.refetch()}
+        >
+          Check connection again
+        </button>
+      </div>
+    );
+  }
+
   if (connected) {
     return (
       <div className={`rounded-xl border p-5 ${t.panel}`}>
@@ -194,8 +209,8 @@ export function ClinicWhatsappLinker({
         </p>
         <p className={`mt-2 text-sm ${t.muted}`}>
           {status.data?.phoneNumber
-            ? `MenoAI now answers patients on +${status.data.phoneNumber}.`
-            : "MenoAI now answers patients on this number."}
+            ? `WhatsApp linked to +${status.data.phoneNumber}.`
+            : "WhatsApp confirmed the link."}
         </p>
       </div>
     );
@@ -256,7 +271,7 @@ export function ClinicWhatsappLinker({
       {method === "qr" ? (
         <div className="mt-4">
           <ol className={`list-decimal space-y-1 pl-5 text-sm ${t.muted}`}>
-            <li>Open WhatsApp on the clinic phone.</li>
+            <li>Open WhatsApp on the phone.</li>
             <li>
               Go to{" "}
               <strong className={t.text}>Settings → Linked devices</strong> and

@@ -57,7 +57,7 @@ const navItems = [
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
   { href: "/admin/alerts", label: "Alerts", icon: Bell },
-  { href: "/admin/whatsapp", label: "FlareSend (legacy)", icon: MessageCircle },
+  { href: "/admin/whatsapp", label: "Dr. Papi WhatsApp", icon: MessageCircle },
   { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
   { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp (OpenWA)", icon: Smartphone },
   { href: "/admin/conversations", label: "Conversations", icon: MessagesSquare },
