@@ -17,6 +17,8 @@ jest.mock("@/lib/admin-store", () => ({
 jest.mock("@/lib/admin-api", () => ({
   adminApi: {
     listWhatsappInstances: jest.fn(),
+    listClinicNumbers: jest.fn(),
+    getClinicNumber: jest.fn(),
     syncWhatsappInstances: jest.fn(),
     createWhatsappInstance: jest.fn(),
     reconnectWhatsappInstance: jest.fn(),
@@ -78,6 +80,7 @@ function renderPage() {
 describe("admin WhatsApp page", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockedApi.listClinicNumbers.mockResolvedValue([]);
     mockedApi.listWhatsappInstances.mockResolvedValue(overview);
   });
 
@@ -94,6 +97,33 @@ describe("admin WhatsApp page", () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText("Disconnected").length).toBeGreaterThan(0);
     expect(screen.getAllByText("+254713278107").length).toBeGreaterThan(0);
+  });
+
+  it("checks the main OpenWA session independently of FlareSend and clinic sessions", async () => {
+    const main = {
+      ...instance,
+      id: "openwa-main",
+      provider: "openwa",
+      label: "Dr. Papi main number",
+      clinicId: null,
+      gatewayUrl: null,
+    };
+    mockedApi.listClinicNumbers.mockResolvedValue([
+      { ...main, id: "clinic-session", clinicId: "clinic-1" },
+      main,
+    ]);
+    mockedApi.getClinicNumber.mockResolvedValue({
+      ...main,
+      status: "CONNECTED",
+      phoneNumber: "254765440035",
+      live: { status: "ready" },
+    });
+
+    renderPage();
+
+    expect(await screen.findByText("WhatsApp linked to +254765440035.")).toBeInTheDocument();
+    expect(mockedApi.getClinicNumber).toHaveBeenCalledWith("openwa-main");
+    expect(mockedApi.getClinicNumber).not.toHaveBeenCalledWith("clinic-session");
   });
 
   it("requests a pairing code and shows it", async () => {
@@ -127,6 +157,7 @@ describe("admin WhatsApp page", () => {
 
   it("surfaces the plan guard when creating is refused", async () => {
     const user = userEvent.setup();
+    mockedApi.listClinicNumbers.mockResolvedValue([]);
     mockedApi.listWhatsappInstances.mockResolvedValue({
       ...overview,
       slotsRemaining: 1,
