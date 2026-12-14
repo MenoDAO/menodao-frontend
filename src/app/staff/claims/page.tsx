@@ -68,7 +68,7 @@ export default function StaffClaimsPage() {
       claim.member.fullName
         ?.toLowerCase()
         .includes(searchQuery.toLowerCase()) ||
-      claim.member.phoneNumber.includes(searchQuery) ||
+      (claim.member.phoneNumber ?? "").includes(searchQuery) ||
       claim.id.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
