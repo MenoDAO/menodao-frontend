@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -316,11 +317,17 @@ export default function AdminWhatsappPage() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold text-white">
             <MessageCircle className="h-6 w-6 text-emerald-400" />
-            WhatsApp
+            FlareSend WhatsApp
           </h1>
           <p className="mt-1 text-sm text-gray-400">
-            Link the number Dr. Papi answers from, switch numbers, and see which
-            instances are ready to send.
+            Manage existing FlareSend numbers. To pair a clinic number, open{" "}
+            <Link
+              href="/admin/clinic-whatsapp"
+              className="font-medium text-emerald-300 underline underline-offset-4"
+            >
+              Clinic WhatsApp (OpenWA)
+            </Link>
+            .
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
