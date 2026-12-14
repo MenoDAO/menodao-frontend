@@ -8,6 +8,7 @@ import { QRCodeSVG } from "qrcode.react";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   Copy,
   KeyRound,
   Loader2,
@@ -86,10 +87,29 @@ function normalisePhone(raw: string): string {
 const MAIN_BOT_SESSION_LABEL = "Dr. Papi main number";
 
 export default function AdminWhatsappPage() {
+  const [showLegacy, setShowLegacy] = useState(false);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-6">
       <MainBotOpenWa />
-      <FlaresendWhatsapp />
+      <div className="border-t border-white/10 pt-4">
+        <button
+          type="button"
+          aria-expanded={showLegacy}
+          aria-controls="legacy-whatsapp-settings"
+          onClick={() => setShowLegacy(!showLegacy)}
+          className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-300 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className={`h-4 w-4 ${showLegacy ? "rotate-180" : ""}`}
+          />
+          Legacy connection settings
+        </button>
+        <div id="legacy-whatsapp-settings" hidden={!showLegacy}>
+          {showLegacy && <FlaresendWhatsapp />}
+        </div>
+      </div>
     </div>
   );
 }
@@ -105,10 +125,10 @@ function MainBotOpenWa() {
   );
 
   return (
-    <section className="space-y-3 px-6 pt-6">
+    <section className="max-w-3xl space-y-3">
       <h1 className="text-2xl font-semibold text-white">Dr. Papi WhatsApp</h1>
       <p className="text-sm text-gray-400">
-        Pair the main MenoAI number ending in 035 with OpenWA.
+        Connect the main number ending in 035 through OpenWA.
       </p>
       {sessions.isPending ? (
         <p className="text-sm text-gray-400">Checking OpenWA sessions…</p>
@@ -370,14 +390,14 @@ function FlaresendWhatsapp() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 p-8 text-gray-400">
+      <div className="flex items-center gap-2 py-6 text-gray-400">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading WhatsApp instances…
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 pt-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold text-white">
@@ -396,22 +416,6 @@ function FlaresendWhatsapp() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {data?.plan.name && (
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-300">
-              Plan <strong className="text-white">{data.plan.name}</strong>
-              {data.plan.maxInstances !== null && (
-                <>
-                  {" · "}
-                  {data.slotsUsed}/{data.plan.maxInstances} instances
-                </>
-              )}
-            </span>
-          )}
-          {data?.plan.endsAt && (
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-400">
-              Renews {new Date(data.plan.endsAt).toLocaleDateString()}
-            </span>
-          )}
           <button
             type="button"
             onClick={() => syncMutation.mutate()}

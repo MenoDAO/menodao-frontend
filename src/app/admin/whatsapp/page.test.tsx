@@ -84,14 +84,18 @@ describe("admin WhatsApp page", () => {
     mockedApi.listWhatsappInstances.mockResolvedValue(overview);
   });
 
-  it("shows the plan, the webhook URL and the instance status", async () => {
+  it("shows OpenWA first and keeps legacy controls behind a disclosure", async () => {
+    const user = userEvent.setup();
     renderPage();
 
-    expect(
-      (await screen.findAllByText("Clinic main line")).length,
-    ).toBeGreaterThan(0);
-    expect(screen.getByText("Basic")).toBeInTheDocument();
-    expect(screen.getByText(/1\/1 instances/)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Start linking" })).toBeInTheDocument();
+    expect(screen.queryByText("Basic")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sync from FlareSend")).not.toBeInTheDocument();
+    expect(mockedApi.listWhatsappInstances).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Legacy connection settings" }));
+    await screen.findAllByText("Clinic main line");
+    expect(screen.queryByText("Basic")).not.toBeInTheDocument();
     expect(
       screen.getByText("https://dev-api.menodao.org/bot/webhook/flaresend/token"),
     ).toBeInTheDocument();
@@ -135,6 +139,7 @@ describe("admin WhatsApp page", () => {
     });
 
     renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "Legacy connection settings" }));
     await screen.findAllByText("Clinic main line");
 
     await user.click(screen.getByRole("button", { name: /get code/i }));
@@ -150,6 +155,7 @@ describe("admin WhatsApp page", () => {
 
   it("disables adding an instance when the plan has no free slot", async () => {
     renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "Legacy connection settings" }));
     await screen.findAllByText("Clinic main line");
 
     expect(screen.getByRole("button", { name: /add instance/i })).toBeDisabled();
@@ -167,6 +173,7 @@ describe("admin WhatsApp page", () => {
     );
 
     renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "Legacy connection settings" }));
     await screen.findAllByText("Clinic main line");
 
     await user.click(screen.getByRole("button", { name: /add instance/i }));
