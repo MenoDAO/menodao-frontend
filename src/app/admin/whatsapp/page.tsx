@@ -87,28 +87,36 @@ function normalisePhone(raw: string): string {
 const MAIN_BOT_SESSION_LABEL = "Dr. Papi main number";
 
 export default function AdminWhatsappPage() {
-  const [showLegacy, setShowLegacy] = useState(false);
-
   return (
     <div className="space-y-6 p-6">
       <MainBotOpenWa />
-      <div className="border-t border-white/10 pt-4">
-        <button
-          type="button"
-          aria-expanded={showLegacy}
-          aria-controls="legacy-whatsapp-settings"
-          onClick={() => setShowLegacy(!showLegacy)}
-          className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-300 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
-        >
-          <ChevronDown
-            aria-hidden="true"
-            className={`h-4 w-4 ${showLegacy ? "rotate-180" : ""}`}
-          />
-          Legacy connection settings
-        </button>
-        <div id="legacy-whatsapp-settings" hidden={!showLegacy}>
-          {showLegacy && <FlaresendWhatsapp />}
-        </div>
+      {process.env.NEXT_PUBLIC_SHOW_LEGACY_WHATSAPP === "true" && (
+        <LegacyWhatsappDisclosure />
+      )}
+    </div>
+  );
+}
+
+function LegacyWhatsappDisclosure() {
+  const [showLegacy, setShowLegacy] = useState(false);
+
+  return (
+    <div className="border-t border-white/10 pt-4">
+      <button
+        type="button"
+        aria-expanded={showLegacy}
+        aria-controls="legacy-whatsapp-settings"
+        onClick={() => setShowLegacy(!showLegacy)}
+        className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-300 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400"
+      >
+        <ChevronDown
+          aria-hidden="true"
+          className={`h-4 w-4 ${showLegacy ? "rotate-180" : ""}`}
+        />
+        Legacy connection settings
+      </button>
+      <div id="legacy-whatsapp-settings" hidden={!showLegacy}>
+        {showLegacy && <FlaresendWhatsapp />}
       </div>
     </div>
   );
