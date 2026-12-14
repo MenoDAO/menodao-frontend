@@ -28,6 +28,7 @@ import {
   MessagesSquare,
   Mic,
   Ticket,
+  Smartphone,
 } from "lucide-react";
 import { useState } from "react";
 import { PasskeyEnrollPrompt } from "@/components/PasskeyEnrollPrompt";
@@ -57,6 +58,7 @@ const navItems = [
   { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
   { href: "/admin/alerts", label: "Alerts", icon: Bell },
   { href: "/admin/whatsapp", label: "WhatsApp bot", icon: MessageCircle },
+  { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp", icon: Smartphone },
   { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
   { href: "/admin/conversations", label: "Conversations", icon: MessagesSquare },
   { href: "/admin/voice-metrics", label: "Voice metrics", icon: Mic },

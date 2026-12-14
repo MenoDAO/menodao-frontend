@@ -137,6 +137,16 @@ export default function StaffLayout({
                   Communication
                 </a>
                 <a
+                  onClick={() => router.push("/staff/whatsapp")}
+                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
+                    pathname?.startsWith("/staff/whatsapp")
+                      ? "border-blue-500 text-gray-900 dark:text-white"
+                      : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-300"
+                  }`}
+                >
+                  WhatsApp
+                </a>
+                <a
                   onClick={() => router.push("/staff/settings")}
                   className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer ${
                     pathname?.startsWith("/staff/settings")
@@ -259,6 +269,19 @@ export default function StaffLayout({
                 }`}
               >
                 Communication
+              </a>
+              <a
+                onClick={() => {
+                  router.push("/staff/whatsapp");
+                  setMobileMenuOpen(false);
+                }}
+                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium cursor-pointer ${
+                  pathname?.startsWith("/staff/whatsapp")
+                    ? "bg-blue-50 border-blue-500 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
+                    : "border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                }`}
+              >
+                WhatsApp
               </a>
               <a
                 onClick={() => {
