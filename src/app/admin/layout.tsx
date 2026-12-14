@@ -59,7 +59,7 @@ const navItems = [
   { href: "/admin/alerts", label: "Alerts", icon: Bell },
   { href: "/admin/whatsapp", label: "Dr. Papi WhatsApp", icon: MessageCircle },
   { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
-  { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp (OpenWA)", icon: Smartphone },
+  { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp", icon: Smartphone },
   { href: "/admin/conversations", label: "Conversations", icon: MessagesSquare },
   { href: "/admin/voice-metrics", label: "Voice metrics", icon: Mic },
   { href: "/admin/brand-context", label: "Brand Context", icon: BookOpen },
