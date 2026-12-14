@@ -72,7 +72,7 @@ export default function AdminClinicWhatsappPage() {
     setLinking({ clinic: row.clinic, sessionId: row.id });
   };
 
-  const rows = numbers.data ?? [];
+  const rows = (numbers.data ?? []).filter((row) => Boolean(row.clinicId));
   const connected = rows.filter((row) => row.status === "CONNECTED").length;
 
   return (
