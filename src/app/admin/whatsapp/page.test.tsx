@@ -66,7 +66,11 @@ const overview = {
   webhookNote: "Paste this into the FlareSend dashboard.",
 };
 
-function renderPage() {
+function renderPage({ showLegacy = false } = {}) {
+  jest.replaceProperty(process, "env", {
+    ...process.env,
+    NEXT_PUBLIC_SHOW_LEGACY_WHATSAPP: String(showLegacy),
+  });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -84,15 +88,23 @@ describe("admin WhatsApp page", () => {
     mockedApi.listWhatsappInstances.mockResolvedValue(overview);
   });
 
-  it("shows OpenWA first and keeps legacy controls behind a disclosure", async () => {
-    const user = userEvent.setup();
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("shows OpenWA without exposing legacy settings by default", async () => {
     renderPage();
 
     expect(await screen.findByRole("button", { name: "Start linking" })).toBeInTheDocument();
     expect(screen.queryByText("Basic")).not.toBeInTheDocument();
     expect(screen.queryByText("Sync from FlareSend")).not.toBeInTheDocument();
     expect(mockedApi.listWhatsappInstances).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Legacy connection settings" })).not.toBeInTheDocument();
+  });
 
+  it("shows the legacy controls when explicitly enabled", async () => {
+    const user = userEvent.setup();
+    renderPage({ showLegacy: true });
     await user.click(screen.getByRole("button", { name: "Legacy connection settings" }));
     await screen.findAllByText("Clinic main line");
     expect(screen.queryByText("Basic")).not.toBeInTheDocument();
@@ -138,7 +150,7 @@ describe("admin WhatsApp page", () => {
       status: "AWAITING_SCAN",
     });
 
-    renderPage();
+    renderPage({ showLegacy: true });
     await userEvent.click(screen.getByRole("button", { name: "Legacy connection settings" }));
     await screen.findAllByText("Clinic main line");
 
@@ -154,7 +166,7 @@ describe("admin WhatsApp page", () => {
   });
 
   it("disables adding an instance when the plan has no free slot", async () => {
-    renderPage();
+    renderPage({ showLegacy: true });
     await userEvent.click(screen.getByRole("button", { name: "Legacy connection settings" }));
     await screen.findAllByText("Clinic main line");
 
@@ -172,7 +184,7 @@ describe("admin WhatsApp page", () => {
       new Error("The Basic plan allows 1 WhatsApp instance(s)"),
     );
 
-    renderPage();
+    renderPage({ showLegacy: true });
     await userEvent.click(screen.getByRole("button", { name: "Legacy connection settings" }));
     await screen.findAllByText("Clinic main line");
 
