@@ -5,6 +5,51 @@ import type { ActivityItem } from "./activity";
 
 const API_BASE_URL = getApiUrl();
 
+export type MailFolder = "INBOX" | "SENT" | "SPAM";
+export interface AdminMailbox {
+  id: string;
+  label: string;
+  type: string;
+  canSend: boolean;
+  aliases: { id: string; address: string; isDefault: boolean }[];
+}
+export interface AdminMailItem {
+  id: string;
+  sender: string;
+  subject: string;
+  recipients: string[];
+  receivedAt: string;
+  direction: "INBOUND" | "OUTBOUND";
+  folder: MailFolder;
+  deliveryAliases: string[];
+  unread?: boolean;
+  verdict: string;
+  outbox?: { state: string; deliveryOutcome?: string | null }[];
+}
+export interface AdminMailDetail extends AdminMailItem {
+  text: string;
+  replyTo: string | null;
+  thread: AdminMailItem[];
+  attachments: { id: string; name: string; bytes: number; mediaType: string; scan: string }[];
+}
+export interface MailboxSetup {
+  label: string;
+  type: string;
+  active: boolean;
+  alias?: { address: string; active: boolean; isDefault: boolean };
+  membership?: { adminId: string; canRead: boolean; canSend: boolean };
+  destination?: { address: string; enabled: boolean; verified: boolean };
+}
+export interface ManagedMailbox {
+  id: string;
+  label: string;
+  type: string;
+  active: boolean;
+  aliases: { id: string; address: string; active: boolean; isDefault: boolean }[];
+  memberships: { adminId: string; canRead: boolean; canSend: boolean }[];
+  destination: { address: string; enabled: boolean; verifiedAt: string | null } | null;
+}
+
 class AdminApiClient {
   private baseUrl: string;
 
@@ -24,6 +69,68 @@ class AdminApiClient {
     } catch {
       return null;
     }
+  }
+
+  listMailboxes() {
+    return this.request<AdminMailbox[]>("/admin/mail/mailboxes", { cache: "no-store" });
+  }
+
+  mailMessages(mailbox: string, folder: MailFolder, search: string, cursor?: string) {
+    const params = new URLSearchParams({ folder });
+    if (cursor) params.set("cursor", cursor);
+    if (search) {
+      return this.request<{ items: AdminMailItem[]; cursor: string | null }>(
+        `/admin/mail/${encodeURIComponent(mailbox)}/search`,
+        { method: "POST", body: JSON.stringify({ folder, cursor, search }), cache: "no-store" },
+      );
+    }
+    return this.request<{ items: AdminMailItem[]; cursor: string | null }>(
+      `/admin/mail/${encodeURIComponent(mailbox)}/messages?${params}`, { cache: "no-store" },
+    );
+  }
+
+  mailMessage(mailbox: string, id: string) {
+    return this.request<AdminMailDetail>(this.mailMessagePath(mailbox, id), { cache: "no-store" });
+  }
+
+  markMailRead(mailbox: string, id: string) {
+    return this.request(`${this.mailMessagePath(mailbox, id)}/read`, { method: "POST" });
+  }
+
+  releaseMail(mailbox: string, id: string) {
+    return this.request(`${this.mailMessagePath(mailbox, id)}/release`, { method: "POST" });
+  }
+
+  sendMail(mailbox: string, body: FormData) {
+    return this.request<{ messageId: string; state: string }>(
+      `/admin/mail/${encodeURIComponent(mailbox)}/send`, { method: "POST", body },
+    );
+  }
+
+  manageMailboxes() {
+    return this.request<{ mailboxes: ManagedMailbox[]; admins: { id: string; username: string }[] }>(
+      "/admin/mail/manage", { cache: "no-store" },
+    );
+  }
+
+  saveMailbox(id: string | undefined, input: MailboxSetup) {
+    return this.request<ManagedMailbox>(`/admin/mail/manage${id ? "/" + encodeURIComponent(id) : ""}`, {
+      method: id ? "PATCH" : "POST", body: JSON.stringify(input),
+    });
+  }
+
+  async downloadMailAttachment(mailbox: string, messageId: string, attachmentId: string) {
+    const token = this.getToken();
+    const response = await fetch(
+      `${this.baseUrl}${this.mailMessagePath(mailbox, messageId)}/attachments/${encodeURIComponent(attachmentId)}`,
+      { headers: token ? { Authorization: `Bearer ${token}` } : {}, cache: "no-store" },
+    );
+    if (!response.ok) throw new Error("This attachment is unavailable.");
+    return response.blob();
+  }
+
+  private mailMessagePath(mailbox: string, id: string) {
+    return `/admin/mail/${encodeURIComponent(mailbox)}/messages/${encodeURIComponent(id)}`;
   }
 
   setToken(token: string | null) {
@@ -47,15 +154,17 @@ class AdminApiClient {
     options: RequestInit = {},
   ): Promise<T> {
     const headers: HeadersInit = {
-      "Content-Type": "application/json",
+      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...options.headers,
     };
 
     // Always read fresh token from store
     const token = this.getToken();
 
+    const isMail = endpoint.startsWith("/admin/mail");
+
     // Log authentication state before request
-    console.log(`[AdminAPI] Request to ${endpoint}`, {
+    if (!isMail) console.log(`[AdminAPI] Request to ${endpoint}`, {
       hasToken: !!token,
       method: options.method || "GET",
       timestamp: new Date().toISOString(),
@@ -72,12 +181,12 @@ class AdminApiClient {
         headers,
       });
     } catch (fetchError) {
-      console.error(`[AdminAPI] Network error on ${endpoint}:`, fetchError);
+      if (!isMail) console.error(`[AdminAPI] Network error on ${endpoint}:`, fetchError);
       throw new Error("Network error. Please check your connection.");
     }
 
     // Log response status
-    console.log(`[AdminAPI] Response from ${endpoint}`, {
+    if (!isMail) console.log(`[AdminAPI] Response from ${endpoint}`, {
       status: response.status,
       ok: response.ok,
       timestamp: new Date().toISOString(),
@@ -96,7 +205,7 @@ class AdminApiClient {
       }
 
       // Log error details for debugging
-      console.error(`[AdminAPI] Error on ${endpoint}:`, {
+      if (!isMail) console.error(`[AdminAPI] Error on ${endpoint}:`, {
         status: response.status,
         message: errorMessage,
         endpoint,
