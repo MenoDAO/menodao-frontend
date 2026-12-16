@@ -29,8 +29,10 @@ import {
   MessagesSquare,
   Mic,
   Ticket,
+  Mail,
 } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { PasskeyEnrollPrompt } from "@/components/PasskeyEnrollPrompt";
 import { adminApi } from "@/lib/admin-api";
 
@@ -57,6 +59,7 @@ const navItems = [
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
   { href: "/admin/alerts", label: "Alerts", icon: Bell },
+  { href: "/admin/mail", label: "Email", icon: Mail },
   { href: "/admin/whatsapp", label: "Dr. Papi WhatsApp", icon: MessageCircle },
   { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
   { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp", icon: Smartphone },
@@ -72,7 +75,7 @@ const navGroups = [
   { label: "Overview", routes: ["/admin", "/admin/data-room", "/admin/metrics"] },
   { label: "Care operations", routes: ["/admin/operations", "/admin/users", "/admin/clinics", "/admin/booking", "/admin/vouchers", "/admin/field-data"] },
   { label: "Finance", routes: ["/admin/payments", "/admin/withdrawals"] },
-  { label: "Communications", routes: ["/admin/alerts", "/admin/whatsapp", "/admin/clinic-whatsapp", "/admin/conversations", "/admin/voice-metrics", "/admin/brand-context", "/admin/foundation"] },
+  { label: "Communications", routes: ["/admin/alerts", "/admin/mail", "/admin/whatsapp", "/admin/clinic-whatsapp", "/admin/conversations", "/admin/voice-metrics", "/admin/brand-context", "/admin/foundation"] },
   { label: "Administration", routes: ["/admin/audit", "/admin/admins", "/admin/settings"] },
 ];
 
@@ -85,17 +88,33 @@ export default function AdminLayout({
   const pathname = usePathname();
   const { isAuthenticated, admin, logout } = useAdminStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [authRestored, setAuthRestored] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = useAdminStore.persist.onFinishHydration(() => setAuthRestored(true));
+    if (useAdminStore.persist.hasHydrated()) setAuthRestored(true);
+    return unsubscribe;
+  }, []);
+  const mailboxes = useQuery({
+    queryKey: ["admin-mail", admin?.id, "mailboxes"],
+    queryFn: () => adminApi.listMailboxes(),
+    enabled: authRestored && isAuthenticated && pathname !== "/admin/login" && Boolean(admin?.id),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+
 
   useEffect(() => {
     // Don't redirect if we're on the login page
-    if (pathname === "/admin/login") {
+    if (!authRestored || pathname === "/admin/login") {
       return;
     }
 
     if (!isAuthenticated) {
       router.replace(withCallbackUrl("/admin/login", currentAppPath()));
     }
-  }, [isAuthenticated, pathname, router]);
+  }, [authRestored, isAuthenticated, pathname, router]);
 
   // Render login page without the admin layout
   if (pathname === "/admin/login") {
@@ -103,7 +122,7 @@ export default function AdminLayout({
   }
 
   // Show loading while checking auth
-  if (!isAuthenticated) {
+  if (!authRestored || !isAuthenticated) {
     return (
       <div className="h-screen bg-gray-900 flex overflow-hidden items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500" />
@@ -157,6 +176,7 @@ export default function AdminLayout({
                 <p className="px-3 pb-1 text-xs font-semibold text-gray-400">{label}</p>
                 {routes.map((href) => {
                   const item = navItems.find((candidate) => candidate.href === href);
+                  if (href === "/admin/mail" && !mailboxes.data?.length) return null;
                   if (!item || ("superAdminOnly" in item && item.superAdminOnly && admin?.role !== "SUPER_ADMIN")) return null;
                   const Icon = item.icon;
                   const active = href === "/admin"
