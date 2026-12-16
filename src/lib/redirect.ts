@@ -83,3 +83,18 @@ function isInternalPath(value: string): boolean {
   }
   return true;
 }
+
+/** Admin login resumes only normalized routes inside the admin dashboard. */
+export function resolveAdminCallbackUrl(value: string | null | undefined): string {
+  const target = sanitizeCallbackUrl(value);
+  if (!target) return "/admin";
+  const decoded = decodeSafely(target);
+  const origin = "https://admin.invalid";
+  const parsed = new URL(decoded, origin);
+  if (parsed.origin !== origin || decoded.includes("\\")) return "/admin";
+  const { pathname } = parsed;
+  if (pathname === "/admin" || (pathname.startsWith("/admin/") && pathname !== "/admin/login")) {
+    return target;
+  }
+  return "/admin";
+}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -47,7 +48,7 @@ export default function AdminUsersPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [username, setUsername] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [role, setRole] = useState<AdminRole>("JUNIOR_ADMIN");
+  const [role, setRole] = useState<AdminRole>("CUSTOMER_SERVICE");
   const [invite, setInvite] = useState<AdminInviteResult | null>(null);
   const [copied, setCopied] = useState<"token" | "link" | null>(null);
   const [toast, setToast] = useState<{
@@ -89,7 +90,7 @@ export default function AdminUsersPage() {
       setShowCreate(false);
       setUsername("");
       setPhoneNumber("");
-      setRole("JUNIOR_ADMIN");
+      setRole("CUSTOMER_SERVICE");
       setCopied(null);
       setInvite(result);
     },
@@ -159,7 +160,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-emerald-500" />
@@ -172,16 +173,21 @@ export default function AdminUsersPage() {
             access; a blank phone disables that access.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setInvite(null);
-            setShowCreate(true);
-          }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium"
-        >
-          <UserPlus className="w-4 h-4" /> Add admin
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/mail/manage" className="inline-flex items-center rounded-lg border border-gray-700 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+            Mailbox settings
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setInvite(null);
+              setShowCreate(true);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium"
+          >
+            <UserPlus className="w-4 h-4" /> Add admin
+          </button>
+        </div>
       </div>
 
       {toast && (
