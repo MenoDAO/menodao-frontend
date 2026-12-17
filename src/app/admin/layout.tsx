@@ -17,6 +17,7 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
+  ChevronDown,
   Wallet,
   HeartPulse,
   Landmark,
@@ -36,39 +37,54 @@ import { useQuery } from "@tanstack/react-query";
 import { PasskeyEnrollPrompt } from "@/components/PasskeyEnrollPrompt";
 import { adminApi } from "@/lib/admin-api";
 
-const navItems = [
-  { href: "/admin", label: "Care Intelligence", icon: HeartPulse },
-  { href: "/admin/data-room", label: "Impact Room", icon: Landmark },
-  { href: "/admin/operations", label: "Operations", icon: Wrench },
+const navGroups = [
   {
-    href: "/admin/audit",
-    label: "Operations log",
-    icon: ClipboardList,
-    superAdminOnly: true,
+    label: "Overview",
+    items: [
+      { href: "/admin", label: "Care Intelligence", icon: HeartPulse },
+      { href: "/admin/data-room", label: "Impact Room", icon: Landmark },
+      { href: "/admin/metrics", label: "Site traffic", icon: BarChart3 },
+    ],
   },
   {
-    href: "/admin/admins",
-    label: "Admin users",
-    icon: Shield,
-    superAdminOnly: true,
+    label: "Care operations",
+    items: [
+      { href: "/admin/operations", label: "Operations", icon: Wrench },
+      { href: "/admin/booking", label: "Booking setup", icon: CalendarDays },
+      { href: "/admin/clinics", label: "Clinics", icon: Building2 },
+      { href: "/admin/users", label: "Users", icon: Users },
+      { href: "/admin/vouchers", label: "Care vouchers", icon: Ticket },
+      { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
+    ],
   },
-  { href: "/admin/metrics", label: "Site traffic", icon: BarChart3 },
-  { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/clinics", label: "Clinics", icon: Building2 },
-  { href: "/admin/booking", label: "Booking setup", icon: CalendarDays },
-  { href: "/admin/payments", label: "Payments", icon: CreditCard },
-  { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
-  { href: "/admin/alerts", label: "Alerts", icon: Bell },
-  { href: "/admin/mail", label: "Email", icon: Mail },
-  { href: "/admin/whatsapp", label: "Dr. Papi WhatsApp", icon: MessageCircle },
-  { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp", icon: Smartphone },
-  { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
-  { href: "/admin/conversations", label: "Conversations", icon: MessagesSquare },
-  { href: "/admin/voice-metrics", label: "Voice metrics", icon: Mic },
-  { href: "/admin/brand-context", label: "Brand Context", icon: BookOpen },
-  { href: "/admin/foundation", label: "Foundation site", icon: BookOpen },
-  { href: "/admin/vouchers", label: "Care vouchers", icon: Ticket },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+  {
+    label: "Communications",
+    items: [
+      { href: "/admin/mail", label: "Email", icon: Mail },
+      { href: "/admin/conversations", label: "Conversations", icon: MessagesSquare },
+      { href: "/admin/whatsapp", label: "Dr. Papi WhatsApp", icon: MessageCircle },
+      { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp", icon: Smartphone },
+      { href: "/admin/alerts", label: "Alerts", icon: Bell },
+      { href: "/admin/voice-metrics", label: "Voice metrics", icon: Mic },
+      { href: "/admin/brand-context", label: "Brand Context", icon: BookOpen },
+    ],
+  },
+  {
+    label: "Finance",
+    items: [
+      { href: "/admin/payments", label: "Payments", icon: CreditCard },
+      { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      { href: "/admin/foundation", label: "Foundation site", icon: BookOpen },
+      { href: "/admin/audit", label: "Operations log", icon: ClipboardList, superAdminOnly: true },
+      { href: "/admin/admins", label: "Admin users", icon: Shield, superAdminOnly: true },
+      { href: "/admin/settings", label: "Settings", icon: Settings },
+    ],
+  },
 ] as const;
 
 export default function AdminLayout({
@@ -80,6 +96,10 @@ export default function AdminLayout({
   const pathname = usePathname();
   const { isAuthenticated, admin, logout } = useAdminStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  const isActiveRoute = (href: string) => href === "/admin"
+    ? pathname === href || pathname.startsWith("/admin/care-intelligence")
+    : pathname === href || pathname.startsWith(`${href}/`);
   const [authRestored, setAuthRestored] = useState(false);
 
   useEffect(() => {
@@ -139,8 +159,8 @@ export default function AdminLayout({
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-screen w-64 shrink-0 bg-gray-800 border-r border-gray-700 transform transition-transform duration-200 ease-in-out ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        className={`fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-screen w-64 shrink-0 bg-gray-800 border-r border-gray-700 transform motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-in-out ${
+          sidebarOpen ? "translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"
         }`}
       >
         <div className="flex flex-col h-full min-h-0">
@@ -154,6 +174,7 @@ export default function AdminLayout({
             </div>
             <button
               onClick={() => setSidebarOpen(false)}
+              aria-label="Close admin navigation"
               className="lg:hidden p-2 text-gray-400 hover:text-white"
             >
               <X className="w-5 h-5" />
@@ -161,39 +182,55 @@ export default function AdminLayout({
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 min-h-0 overflow-y-auto p-4 space-y-1">
-            {navItems
-              .filter((item) => {
-                if (item.href === "/admin/mail") return Boolean(mailboxes.data?.length);
-                if ("superAdminOnly" in item && item.superAdminOnly) {
-                  return admin?.role === "SUPER_ADMIN";
-                }
-                return true;
-              })
-              .map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  item.href === "/admin"
-                    ? pathname === "/admin" ||
-                      pathname.startsWith("/admin/care-intelligence")
-                    : pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-colors ${
-                      isActive
-                        ? "bg-emerald-600 text-white"
-                        : "text-gray-400 hover:text-white hover:bg-gray-700"
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                    {item.label}
-                  </Link>
-                );
-              })}
+          <nav id="admin-navigation" aria-label="Admin navigation" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4">
+            {navGroups.map(({ label, items }, index) => {
+              const activeGroup = items.some(({ href }) => isActiveRoute(href));
+              const expanded = expandedGroups[label] ?? (index === 0 || activeGroup);
+              const groupId = `admin-navigation-group-${index}`;
+
+              return (
+                <section key={label} aria-label={label}>
+                  <h2>
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={groupId}
+                      onClick={() => setExpandedGroups((groups) => ({ ...groups, [label]: !expanded }))}
+                      className="flex min-h-10 w-full items-center justify-between rounded-md px-3 text-left text-xs font-semibold text-gray-300 hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-emerald-400"
+                    >
+                      {label}
+                      <ChevronDown aria-hidden className={`size-4 ${expanded ? "" : "-rotate-90"}`} />
+                    </button>
+                  </h2>
+                  <ul id={groupId} hidden={!expanded}>
+                    {items.map((item) => {
+                      const { href, icon: Icon } = item;
+                      if (href === "/admin/mail" && !mailboxes.data?.length) return null;
+                      if ("superAdminOnly" in item && item.superAdminOnly && admin?.role !== "SUPER_ADMIN") return null;
+                      const active = isActiveRoute(href);
+
+                      return (
+                        <li key={href}>
+                          <Link
+                            href={href}
+                            aria-current={active ? "page" : undefined}
+                            onClick={() => setSidebarOpen(false)}
+                            className={`flex min-h-10 items-center gap-2.5 rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-emerald-400 ${
+                              active
+                                ? "bg-emerald-950 text-emerald-200"
+                                : "text-gray-300 hover:bg-gray-700 hover:text-white"
+                            }`}
+                          >
+                            <Icon aria-hidden className="size-4 shrink-0" />
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
           </nav>
 
           {/* User section */}
@@ -232,6 +269,9 @@ export default function AdminLayout({
         <header className="lg:hidden flex items-center h-16 px-4 bg-gray-800 border-b border-gray-700">
           <button
             onClick={() => setSidebarOpen(true)}
+            aria-label="Open admin navigation"
+            aria-expanded={sidebarOpen}
+            aria-controls="admin-navigation"
             className="p-2 text-gray-400 hover:text-white"
           >
             <Menu className="w-6 h-6" />
