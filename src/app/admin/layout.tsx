@@ -29,8 +29,10 @@ import {
   Mic,
   Ticket,
   Smartphone,
+  Mail,
 } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { PasskeyEnrollPrompt } from "@/components/PasskeyEnrollPrompt";
 import { adminApi } from "@/lib/admin-api";
 
@@ -57,6 +59,7 @@ const navItems = [
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
   { href: "/admin/alerts", label: "Alerts", icon: Bell },
+  { href: "/admin/mail", label: "Email", icon: Mail },
   { href: "/admin/whatsapp", label: "Dr. Papi WhatsApp", icon: MessageCircle },
   { href: "/admin/clinic-whatsapp", label: "Clinic WhatsApp", icon: Smartphone },
   { href: "/admin/field-data", label: "Field data intake", icon: ClipboardCheck },
@@ -77,17 +80,33 @@ export default function AdminLayout({
   const pathname = usePathname();
   const { isAuthenticated, admin, logout } = useAdminStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [authRestored, setAuthRestored] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = useAdminStore.persist.onFinishHydration(() => setAuthRestored(true));
+    if (useAdminStore.persist.hasHydrated()) setAuthRestored(true);
+    return unsubscribe;
+  }, []);
+  const mailboxes = useQuery({
+    queryKey: ["admin-mail", admin?.id, "mailboxes"],
+    queryFn: () => adminApi.listMailboxes(),
+    enabled: authRestored && isAuthenticated && pathname !== "/admin/login" && Boolean(admin?.id),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+
 
   useEffect(() => {
     // Don't redirect if we're on the login page
-    if (pathname === "/admin/login") {
+    if (!authRestored || pathname === "/admin/login") {
       return;
     }
 
     if (!isAuthenticated) {
       router.replace(withCallbackUrl("/admin/login", currentAppPath()));
     }
-  }, [isAuthenticated, pathname, router]);
+  }, [authRestored, isAuthenticated, pathname, router]);
 
   // Render login page without the admin layout
   if (pathname === "/admin/login") {
@@ -95,7 +114,7 @@ export default function AdminLayout({
   }
 
   // Show loading while checking auth
-  if (!isAuthenticated) {
+  if (!authRestored || !isAuthenticated) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500" />
@@ -145,6 +164,7 @@ export default function AdminLayout({
           <nav className="flex-1 min-h-0 overflow-y-auto p-4 space-y-1">
             {navItems
               .filter((item) => {
+                if (item.href === "/admin/mail") return Boolean(mailboxes.data?.length);
                 if ("superAdminOnly" in item && item.superAdminOnly) {
                   return admin?.role === "SUPER_ADMIN";
                 }

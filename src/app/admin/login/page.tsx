@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { adminApi } from "@/lib/admin-api";
 import { useAdminStore } from "@/lib/admin-store";
-import { resolveCallbackUrl } from "@/lib/redirect";
+import { resolveAdminCallbackUrl } from "@/lib/redirect";
 import { Shield, Loader2, Eye, EyeOff, Lock, User } from "lucide-react";
 import TurnstileWidget from "@/components/TurnstileWidget";
 import { useCaptcha } from "@/hooks/useCaptcha";
@@ -17,7 +17,7 @@ function AdminLoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Where the guard found the user before it bounced them here.
-  const callbackUrl = resolveCallbackUrl(searchParams?.get("callbackUrl"), "/admin");
+  const callbackUrl = resolveAdminCallbackUrl(searchParams?.get("callbackUrl"));
   const { login, isAuthenticated } = useAdminStore();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
