@@ -1,0 +1,56 @@
+@font-face {
+  font-family: MenoOutfit;
+  src: url('/fonts/outfit-latin-var.woff2') format('woff2');
+  font-display: swap;
+}
+.page {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  min-height: 100svh;
+  background: #f5f8ef;
+  color: #073c30;
+  font-family: MenoOutfit, sans-serif;
+}
+.copy {
+  padding: 5vh 4vw 5vh 7vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4rem;
+}
+.brand { display:flex; align-items:center; gap:.6rem; font-size:1.4rem; font-weight:650; }
+.brand img { mix-blend-mode:multiply; }
+.copy h1 { font: 650 6.55vw/1 MenoOutfit,sans-serif; letter-spacing:-.04em; }
+.copy span, .photo strong { color:#077551; }
+.copy p { font-size:clamp(1.15rem,1.55vw,1.55rem); line-height:1.5; max-width:36ch; margin:1.5rem 0 2rem; }
+.copy a {
+  display:inline-flex;
+  align-items:center;
+  gap:.65rem;
+  padding:1.1rem 1.5rem;
+  background:#064d39;
+  color:white;
+  border-radius:14px;
+  font-weight:600;
+  font-size:1.1rem;
+}
+.copy a:hover { background:#077551; }
+.copy a:focus-visible { outline:3px solid #077551; outline-offset:4px; }
+.copy small,.copy footer { color:#456358; font-size:.94rem; }
+.copy small { display:block; margin-top:.8rem; }
+.copy footer { max-width:45ch; }
+.photo { position:relative; margin:1.3vw; margin-left:0; border-radius:2rem; overflow:hidden; min-height:580px; }
+.photo img { object-fit:cover; object-position:50% 28%; }
+.photo figcaption { position:absolute; inset:auto 8% 10%; display:grid; gap:.9rem; font-size:clamp(1rem,1.4vw,1.35rem); }
+.photo p { background:white; padding:.8rem 1.1rem; border-radius:0 16px 16px; width:fit-content; max-width:85%; box-shadow:0 5px 24px #003b3026; }
+.photo p:first-child { justify-self:end; background:#d4ffc7; border-radius:16px 0 16px 16px; }
+.photo svg { display:inline; color:#126b90; }
+.photo strong { display:block; font-size:.85em; }
+@media(max-width:800px) {
+  .page { grid-template-columns:100%; }
+  .copy { padding:1.5rem 6vw; gap:2rem; }
+  .copy h1 { font-size:12vw; }
+  .copy p { margin:1rem 0 1.5rem; max-width:44ch; }
+  .copy a { font-size:1rem; padding:1rem; gap:.45rem; }
+  .photo { margin:0 4vw 4vw; min-height:115vw; border-radius:1.25rem; }
+}
