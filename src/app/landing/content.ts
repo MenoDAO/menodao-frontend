@@ -1,32 +1,6 @@
-// Content data for MenoDAO landing page
-// UPDATE THIS FILE with real clinic names, locations, and testimonials
-
 export const partnerClinics = [
-  {
-    name: "Smile Dental Clinic",
-    location: "Haile Selassie Road, Mombasa",
-    area: "CBD",
-  },
-  {
-    name: "Coast Dental Care",
-    location: "Nyali Centre, Mombasa",
-    area: "Nyali",
-  },
-  {
-    name: "Diani Beach Dental",
-    location: "Diani Beach Road, Kwale",
-    area: "Diani",
-  },
-  {
-    name: "Likoni Dental Clinic",
-    location: "Likoni Ferry Road, Mombasa",
-    area: "Likoni",
-  },
-  {
-    name: "Bamburi Smile Centre",
-    location: "Bamburi Shopping Centre, Mombasa",
-    area: "Bamburi",
-  },
+  { name: "Mikindani Hospital Dental Unit", location: "Mikindani, Mombasa" },
+  { name: "Palm Beach Hospital", location: "Diani, Kwale" },
 ];
 
 export const testimonials = [
@@ -36,13 +10,6 @@ export const testimonials = [
     text: "I saved over KES 8,000 on my filling. The process was so easy - just showed my MenoDAO card and got treated immediately.",
     treatment: "Dental Filling",
     savings: "8,000",
-  },
-  {
-    name: "John K.",
-    location: "Likoni",
-    text: "My son had a toothache emergency. We went to Coast Dental and they saw him the same day. No bills, no stress.",
-    treatment: "Emergency Care",
-    savings: "5,500",
   },
   {
     name: "Faith W.",

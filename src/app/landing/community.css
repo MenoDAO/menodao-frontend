@@ -1,0 +1,230 @@
+.community {
+  color: #10372e;
+  font:
+    400 1.0625rem/1.55 "MenoDAO Navigation",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.community section {
+  scroll-margin-top: 76px;
+  padding-block: clamp(3rem, 6vw, 5.75rem);
+}
+.community section > div {
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+}
+.community .mint {
+  background: #edf4ee;
+}
+.community .forest {
+  background: #10372e;
+  color: white;
+}
+.community h2 {
+  font:
+    600 clamp(2rem, 3.25vw, 3rem)/1.1 "MenoDAO Navigation",
+    sans-serif;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  max-width: 32ch;
+}
+.community h3,
+.community summary {
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.community p {
+  max-width: 60ch;
+  margin-top: 0.75rem;
+  color: #425951;
+}
+.community .forest p {
+  color: #deebe3;
+}
+.community :is(.columns, .pair, .split) {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+.community :is(.columns, .quotes, .options, .photos) {
+  margin-top: clamp(2rem, 3vw, 3rem);
+}
+.community .columns > *,
+.community .options > * {
+  border-top: 1px solid #aec3b8;
+  padding-top: 1.5rem;
+}
+.community .forest article {
+  border-color: #628278;
+}
+.community svg {
+  color: #087454;
+  flex: none;
+}
+.community ol svg {
+  margin-bottom: 1rem;
+  width: 2rem;
+  height: 2rem;
+}
+.community li {
+  list-style: none;
+}
+.community .facilities li,
+.community .plans li {
+  display: flex;
+  gap: 0.8rem;
+}
+.community .facilities li {
+  padding-block: 1.25rem;
+  border-block-start: 1px solid #adc5b6;
+}
+.community .facilities p {
+  margin-top: 0.25rem;
+}
+.community .plans {
+  gap: 1.25rem;
+}
+.community .plans article {
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  border: 1px solid #cbdcd2;
+  border-radius: 1rem;
+}
+.community .plans article:nth-child(2) {
+  background: #edf4ee;
+  border-color: #087454;
+}
+.community .plans h3 {
+  font-size: 1.65rem;
+}
+.community .plans article,
+.community .options article {
+  display: flex;
+  flex-direction: column;
+}
+.community .price {
+  margin-block: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #cbdcd2;
+}
+.community .price strong {
+  font-size: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.community .plans li {
+  margin-bottom: 1rem;
+  font-weight: 550;
+}
+.community .plans svg {
+  width: 1.15rem;
+}
+.community small,
+.community cite {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #486159;
+}
+.community .plans ul,
+.community .options p {
+  margin-bottom: 1.5rem;
+}
+.community a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #075d46;
+  font-weight: 600;
+}
+.community .action {
+  margin-top: auto;
+  display: block;
+  background: #086548;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+}
+.community .action:hover {
+  background: #10372e;
+}
+.community .options a {
+  align-self: start;
+}
+.community summary {
+  cursor: pointer;
+  padding-block: 1.25rem;
+}
+.community details {
+  border-block-start: 1px solid #bdd1c6;
+}
+.community details > div {
+  padding-bottom: 1.25rem;
+}
+.community details p {
+  margin-top: 0.3rem;
+}
+.community .savings {
+  margin-block: 2rem 1.25rem;
+  border-bottom: 1px solid #bdd1c6;
+}
+.community .savings strong,
+.community p + a {
+  display: inline-block;
+  margin-top: 1rem;
+}
+.community blockquote {
+  margin-top: 1.5rem;
+  padding-left: 1.25rem;
+  border-left: 3px solid #23835f;
+  font-size: 1.2rem;
+}
+.community .quotes blockquote {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+  line-height: 1.4;
+}
+.community cite {
+  margin-top: 1rem;
+  font-style: normal;
+}
+.community .story-photo,
+.community .photos > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  aspect-ratio: 4/3;
+}
+.community .photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(0.5rem, 1vw, 1rem);
+}
+.community .photos > div {
+  aspect-ratio: 1;
+}
+.community .contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-top: 2rem;
+}
+@media (min-width: 801px) {
+  .community .columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .community .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .community .split {
+    grid-template-columns: 2fr 3fr;
+  }
+  .community .photos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .community .story-photo {
+    aspect-ratio: auto;
+    min-height: 25rem;
+  }
+}

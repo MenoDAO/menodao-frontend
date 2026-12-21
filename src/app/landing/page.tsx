@@ -2,87 +2,33 @@
 
 import {
   ArrowUpRight,
-  Syringe,
-  Users,
   CheckCircle2,
   MessageCircle,
   Instagram,
   Menu,
-  User,
-  Phone,
   MapPin,
-  Star,
   X,
-  UserPlus,
   Heart,
-  Image as ImageIcon,
-  Mail,
-  Clock,
-  Shield,
-  Zap,
-  Building2,
   Banknote,
   CreditCard,
 } from "lucide-react";
+import "./community.css";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { I18nextProvider, Trans } from "react-i18next";
-import {
-  partnerClinics,
-  testimonials,
-  companyInfo,
-} from "./content";
+import { I18nextProvider } from "react-i18next";
+import { partnerClinics, testimonials, companyInfo } from "./content";
 import i18n, { detectLocale, useTranslation } from "@/lib/i18n";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const marketingLinks = [
-  { id: "about", label: "nav.about" },
-  { id: "services", label: "nav.services" },
-  { id: "how-it-works", label: "nav.howItWorks" },
-  { id: "gallery", label: "nav.gallery" },
-  { id: "contact", label: "nav.contact" },
+  { href: "#about", label: "nav.about" },
+  { href: "#services", label: "nav.services" },
+  { href: "/menoai", label: "nav.menoAI" },
+  { href: "#how-it-works", label: "nav.howItWorks" },
+  { href: "#gallery", label: "nav.gallery" },
+  { href: "#contact", label: "nav.contact" },
 ];
-
-// Gallery Image Component with Next.js Image optimization
-function GalleryImage({ index }: { index: number }) {
-  const [hasError, setHasError] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const imageNumber = index + 1;
-
-  if (hasError) {
-    // Don't render placeholder if image fails - keeps grid clean
-    return null;
-  }
-
-  return (
-    <div className="aspect-square bg-gradient-to-br from-blue-100 to-green-100 rounded-lg overflow-hidden hover:scale-105 transition-transform duration-300 cursor-pointer group relative">
-      {!imageLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-blue-50 to-green-50">
-          <div
-            className="w-full h-full animate-pulse bg-gradient-to-r from-transparent via-white/40 to-transparent"
-            style={{ animation: "shimmer 1.5s infinite" }}
-          />
-        </div>
-      )}
-      <Image
-        src={`/gallery/image-${imageNumber}.jpg`}
-        alt={`Gallery image ${imageNumber}`}
-        fill
-        sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-        className={`object-cover transition-opacity duration-500 ${
-          imageLoaded ? "opacity-100" : "opacity-0"
-        }`}
-        onError={() => setHasError(true)}
-        onLoad={() => setImageLoaded(true)}
-        loading="lazy"
-        quality={90}
-        placeholder="blur"
-        blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAUH/8QAIhAAAgEDAwUBAAAAAAAAAAAAAQIDAAQRBRIhBhMiMUFR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAZEQADAQEBAAAAAAAAAAAAAAABAgMAETH/2gAMAwEAAhEDEQA/ANB6f6ouNS1O2huLWGONySoRiTwODz+1J3frC8tbueCO0t2WKRkBZjk4JGT7+0pTqpEwMjmT1LP/2Q=="
-      />
-    </div>
-  );
-}
 
 export default function Home() {
   const { t } = useTranslation();
@@ -92,26 +38,14 @@ export default function Home() {
 
   useEffect(() => {
     // Match the original landing behaviour: stored preference, then browser language.
-    i18n.changeLanguage(detectLocale());
-    setLocaleReady(true);
+    void i18n.changeLanguage(detectLocale()).then(() => setLocaleReady(true));
   }, []);
 
-  // Prevent autoscroll on page load
   useEffect(() => {
-    // Prevent scroll restoration first
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
+    if (localeReady && window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     }
-
-    // Force scroll to top immediately and after a short delay
-    window.scrollTo(0, 0);
-
-    const timer = setTimeout(() => {
-      window.scrollTo(0, 0);
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, []);
+  }, [localeReady]);
 
   return (
     <I18nextProvider i18n={i18n}>
@@ -128,50 +62,93 @@ export default function Home() {
             }}
           >
             <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:h-[76px]">
-              <a href="#home" onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100">
+              <a
+                href="#home"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100"
+              >
                 <span className="grid size-9 place-items-center rounded-lg bg-[#edf4ee] lg:size-10">
-                  <img src="/logo.png" alt="" className="size-8" onError={(event) => {
-                    if (!event.currentTarget.src.endsWith("/logo.svg")) event.currentTarget.src = "/logo.svg";
-                  }} />
+                  <Image
+                    width={48}
+                    height={48}
+                    unoptimized
+                    src="/logo.png"
+                    alt=""
+                    className="size-8"
+                    onError={(event) => {
+                      if (!event.currentTarget.src.endsWith("/logo.svg"))
+                        event.currentTarget.src = "/logo.svg";
+                    }}
+                  />
                 </span>
-                <span className="text-[1.35rem] font-semibold leading-none tracking-[-0.025em]">MenoDAO</span>
+                <span className="text-[1.35rem] font-semibold leading-none tracking-[-0.025em]">
+                  MenoDAO
+                </span>
               </a>
 
-              <nav aria-label={t("nav.menu")} className="hidden items-center gap-1 lg:flex xl:gap-3">
-                {marketingLinks.map(({ id, label }) => (
-                  <a key={id} href={`#${id}`}
-                    className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2.5 text-[15px] font-medium text-emerald-50/90 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-100">
+              <nav
+                aria-label={t("nav.menu")}
+                className="hidden items-center gap-1 lg:flex xl:gap-3"
+              >
+                {marketingLinks.map(({ href, label }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2.5 text-[15px] font-medium text-emerald-50/90 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-100"
+                  >
                     {t(label)}
                   </a>
                 ))}
               </nav>
 
-              <a href="https://app.menodao.org" target="_blank" rel="noopener noreferrer"
-                className="hidden min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#edf4ee] px-4 text-[15px] font-semibold text-[#10372e] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100 lg:inline-flex">
+              <a
+                href="https://app.menodao.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#edf4ee] px-4 text-[15px] font-semibold text-[#10372e] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100 lg:inline-flex"
+              >
                 {t("nav.getStarted")}
                 <ArrowUpRight aria-hidden="true" className="size-4" />
               </a>
 
-              <button id="marketing-menu-toggle" type="button"
+              <button
+                id="marketing-menu-toggle"
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={t(mobileMenuOpen ? "nav.closeMenu" : "nav.menu")}
-                aria-expanded={mobileMenuOpen} aria-controls="marketing-mobile-nav"
-                className="grid size-11 shrink-0 place-items-center rounded-lg border border-white/30 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100 lg:hidden">
-                {mobileMenuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="marketing-mobile-nav"
+                className="grid size-11 shrink-0 place-items-center rounded-lg border border-white/30 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100 lg:hidden"
+              >
+                {mobileMenuOpen ? (
+                  <X aria-hidden="true" className="size-5" />
+                ) : (
+                  <Menu aria-hidden="true" className="size-5" />
+                )}
               </button>
             </div>
 
-            <nav id="marketing-mobile-nav" aria-label={t("nav.menu")}
-              className={`${mobileMenuOpen ? "block" : "hidden"} max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/20 px-5 pb-5 pt-2 sm:px-8 lg:hidden`}>
-              {marketingLinks.map(({ id, label }) => (
-                <a key={id} href={`#${id}`} onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-11 items-center border-b border-white/15 px-1 py-2 text-base font-medium text-emerald-50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-100">
+            <nav
+              id="marketing-mobile-nav"
+              aria-label={t("nav.menu")}
+              className={`${mobileMenuOpen ? "block" : "hidden"} max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/20 px-5 pb-5 pt-2 sm:px-8 lg:hidden`}
+            >
+              {marketingLinks.map(({ href, label }) => (
+                <a
+                  key={href}
+                  href={href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center border-b border-white/15 px-1 py-2 text-base font-medium text-emerald-50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-100"
+                >
                   {t(label)}
                 </a>
               ))}
-              <a href="https://app.menodao.org" target="_blank" rel="noopener noreferrer"
-                className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edf4ee] px-4 text-base font-semibold text-[#10372e] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100">
+              <a
+                href="https://app.menodao.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#edf4ee] px-4 text-base font-semibold text-[#10372e] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-100"
+              >
                 {t("nav.getStarted")}
                 <ArrowUpRight aria-hidden="true" className="size-4" />
               </a>
@@ -188,32 +165,56 @@ export default function Home() {
                   {t("hero.subheadline")}
                 </p>
                 <div className="mt-7 grid gap-2.5 min-[430px]:flex min-[430px]:flex-wrap min-[430px]:items-center min-[430px]:gap-3">
-                  <a href="https://app.menodao.org" target="_blank" rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-800 px-5 font-semibold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">
+                  <a
+                    href="https://app.menodao.org"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-800 px-5 font-semibold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
+                  >
                     {t("hero.ctaText")}
                   </a>
-                  <a href="https://wa.me/254743178950?text=Hi%20MenoDAO%2C%20I%20need%20treatment%20support" target="_blank" rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center justify-center rounded-lg border border-emerald-900/30 px-5 font-semibold text-emerald-950 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">
+                  <a
+                    href="https://wa.me/254743178950?text=Hi%20MenoDAO%2C%20I%20need%20treatment%20support"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center rounded-lg border border-emerald-900/30 px-5 font-semibold text-emerald-950 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
+                  >
                     {t("hero.ctaSecondary")}
                   </a>
                 </div>
                 <div className="mt-6 border-t border-emerald-950/15 pt-4">
-                  <a href="https://wa.me/254765440035" target="_blank" rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-2 font-semibold text-emerald-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">
+                  <a
+                    href="https://wa.me/254765440035"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-2 font-semibold text-emerald-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
+                  >
                     <MessageCircle aria-hidden="true" className="h-5 w-5" />
                     {t("whatsappBeta.cta")}
                   </a>
-                  <p className="text-sm text-slate-700">{t("whatsappBeta.description")}</p>
+                  <p className="text-sm text-slate-700">
+                    {t("whatsappBeta.description")}
+                  </p>
                 </div>
               </div>
               <figure className="min-w-0">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-emerald-100 lg:aspect-[5/4]">
-                  <Image src="/clinic-hero.webp" alt="" fill priority unoptimized
-                    className="object-cover" />
+                  <Image
+                    src="/clinic-hero.webp"
+                    alt=""
+                    fill
+                    priority
+                    unoptimized
+                    className="object-cover"
+                  />
                 </div>
                 <figcaption className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-slate-700">
                   <span>{t("hero.servingBadge")}</span>
-                  <span>{t("hero.partneredClinics", { count: partnerClinics.length })}</span>
+                  <span>
+                    {t("hero.partneredClinics", {
+                      count: partnerClinics.length,
+                    })}
+                  </span>
                 </figcaption>
               </figure>
             </div>
@@ -229,9 +230,9 @@ export default function Home() {
           {/* M-Pesa Trust Badge Section */}
           <section className="border-b border-slate-200 bg-white py-6">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col md:flex-row items-center justify-center gap-6 text-center md:text-left">
+              <div className="flex flex-col md:flex-row items-center justify-center gap-3 md:gap-6 text-center md:text-left">
                 <div className="flex items-center gap-3">
-                  <div className="relative w-48 h-20">
+                  <div className="relative w-40 h-14">
                     <Image
                       src="/mpesa-logo.png"
                       alt="Lipa na M-PESA Logo"
@@ -258,1355 +259,318 @@ export default function Home() {
             </div>
           </section>
 
-          {/* How It Works */}
-          <section id="how-it-works" className="scroll-mt-20 py-20 md:py-28 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-12 md:mb-16">
-                <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block">
-                  {t("howItWorks.badge")}
-                </span>
-                <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 mt-4 leading-tight font-outfit">
-                  {t("howItWorks.title")}{" "}
-                  <span className="text-emerald-800">
-                    {t("howItWorks.titleHighlight")}
-                  </span>
+          <div className="community">
+            <section id="how-it-works">
+              <div>
+                <h2>
+                  {t("howItWorks.title")} {t("howItWorks.titleHighlight")}
                 </h2>
-                <p className="text-slate-500 mt-6 text-lg max-w-2xl mx-auto">
-                  {t("howItWorks.subtitle")}
-                </p>
+                <p>{t("howItWorks.subtitle")}</p>
+                <ol className="columns">
+                  {[Banknote, Heart, CreditCard].map((Icon, i) => (
+                    <li key={i}>
+                      <Icon aria-hidden />
+                      <h3>{t(`howItWorks.step${i + 1}Title`)}</h3>
+                      <p>{t(`howItWorks.step${i + 1}Desc`)}</p>
+                    </li>
+                  ))}
+                </ol>
               </div>
+            </section>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-                <div className="text-center md:text-left space-y-4">
-                  <div className="w-16 h-16 mx-auto md:mx-0 bg-white border-4 border-blue-500 rounded-full flex items-center justify-center shadow-xl shadow-blue-500/20">
-                    <Banknote className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-900 font-outfit">
-                    {t("howItWorks.step1Title")}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed">
-                    {t("howItWorks.step1Desc")}
-                  </p>
+            <section className="mint">
+              <div className="split">
+                <div>
+                  <h2>{t("partnerClinics.title")}</h2>
+                  <p>{t("partnerClinics.subtitle")}</p>
                 </div>
-                <div className="text-center md:text-left space-y-4">
-                  <div className="w-16 h-16 mx-auto md:mx-0 bg-white border-4 border-green-500 rounded-full flex items-center justify-center shadow-xl shadow-green-500/20">
-                    <Heart className="h-6 w-6 text-green-600" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-900 font-outfit">
-                    {t("howItWorks.step2Title")}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed">
-                    {t("howItWorks.step2Desc")}
-                  </p>
-                </div>
-                <div className="text-center md:text-left space-y-4">
-                  <div className="w-16 h-16 mx-auto md:mx-0 bg-gradient-to-br from-blue-600 to-blue-800 border-4 border-white rounded-full flex items-center justify-center shadow-xl shadow-blue-900/30">
-                    <CreditCard className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-900 font-outfit">
-                    {t("howItWorks.step3Title")}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed">
-                    {t("howItWorks.step3Desc")}
-                  </p>
-                  <span className="text-green-600 font-bold bg-green-50 px-2 py-1 rounded-md inline-block">
-                    {t("howItWorks.step3Highlight")}
-                  </span>
-                </div>
-              </div>
-
-              <div className="text-center mt-12">
-                <a
-                  href="https://app.menodao.org"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block px-8 py-4 bg-[#22C55E] hover:bg-green-600 text-white font-semibold rounded-lg transition-colors duration-200 shadow-lg text-lg"
-                >
-                  {t("howItWorks.getStarted")}
-                </a>
-              </div>
-            </div>
-          </section>
-
-          {/* Partner Clinics Section - CRITICAL TRUST SIGNAL */}
-          <section className="py-12 md:py-16 bg-white border-b-2 border-green-100">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-                  {t("partnerClinics.title")}
-                </h2>
-                <p className="text-gray-600">{t("partnerClinics.subtitle")}</p>
-              </div>
-
-              {/* Clinics Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-                {partnerClinics.map((clinic, index) => (
-                  <div
-                    key={index}
-                    className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border-2 border-green-200 hover:border-green-400 transition-all hover:shadow-lg"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="bg-green-600 rounded-full p-2 shrink-0">
-                        <Building2 className="h-5 w-5 text-white" />
-                      </div>
+                <ul className="facilities">
+                  {partnerClinics.map((clinic) => (
+                    <li key={clinic.name}>
+                      <MapPin aria-hidden />
                       <div>
-                        <h3 className="font-bold text-gray-900 mb-1">
-                          {clinic.name}
+                        <h3>{clinic.name}</h3>
+                        <p>{clinic.location}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            <section id="services">
+              <div>
+                <h2>{t("plans.title")}</h2>
+                <p>{t("plans.subtitle")}</p>
+                <div className="columns plans">
+                  {["bronze", "silver", "gold"].map((plan) => (
+                    <article key={plan}>
+                      <h3>{t(`plans.${plan}.name`)}</h3>
+                      <p>{t(`plans.${plan}.bestFor`)}</p>
+                      <div className="price">
+                        KES <strong>{t(`plans.${plan}.price`)}</strong>
+                        {t(`plans.${plan}.perMonth`)}
+                      </div>
+                      <ul>
+                        {(plan === "bronze" ? [1, 2, 3] : [1, 2, 3, 4]).map(
+                          (n) => (
+                            <li key={n}>
+                              <CheckCircle2 aria-hidden />
+                              <div>
+                                {t(`plans.${plan}.feature${n}Title`)}
+                                <small>
+                                  {t(`plans.${plan}.feature${n}Desc`)}
+                                </small>
+                              </div>
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                      <a className="action" href="https://app.menodao.org">
+                        {t(`plans.${plan}.cta`)}
+                      </a>
+                    </article>
+                  ))}
+                </div>
+                <details className="savings">
+                  <summary>{t("plans.savings.title")}</summary>
+                  <div className="pair">
+                    {[false, true].map((included) => (
+                      <div key={String(included)}>
+                        <h3>
+                          {t(
+                            included
+                              ? "plans.savings.withTitle"
+                              : "plans.savings.withoutTitle",
+                          )}
                         </h3>
-                        <p className="text-sm text-gray-600 flex items-center gap-1">
-                          <MapPin className="h-3 w-3" />
-                          {clinic.location}
-                        </p>
-                        <span className="inline-block mt-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                          {clinic.area}
-                        </span>
+                        {["toothache", "filling", "cleaning", "checkup"].map(
+                          (item, i) => (
+                            <p key={item}>
+                              {t(`plans.savings.${item}`)}{" "}
+                              {included
+                                ? t(
+                                    i === 3
+                                      ? "plans.savings.unlimited"
+                                      : "plans.savings.included",
+                                  )
+                                : [
+                                    "KES 5,000",
+                                    "KES 8,000",
+                                    "KES 3,000",
+                                    "KES 2,000",
+                                  ][i]}
+                            </p>
+                          ),
+                        )}
+                        <strong>
+                          {t(
+                            included
+                              ? "plans.savings.withYearly"
+                              : "plans.savings.withoutTotal",
+                          )}
+                        </strong>
                       </div>
-                    </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-
-              {/* Trust Statement */}
-              <div className="text-center bg-green-50 rounded-xl p-6 border-2 border-green-200">
-                <p className="text-gray-700 font-medium">
-                  <CheckCircle2 className="inline h-5 w-5 text-green-600 mr-2" />
-                  {t("partnerClinics.noCardNeeded")}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* CEO Message Section */}
-          <section className="py-16 md:py-24 bg-gradient-to-br from-blue-50 to-indigo-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-4xl mx-auto">
-                {/* Section Header */}
-                <div className="text-center mb-8">
-                  <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mt-2">
-                    {t("ceo.sectionTitle")}
-                  </h2>
-                </div>
-
-                {/* CEO Card */}
-                <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
-                  <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-                    {/* CEO Photo */}
-                    <div className="shrink-0">
-                      <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                        <User className="h-12 w-12 md:h-16 md:w-16 text-white" />
-                      </div>
-                    </div>
-
-                    {/* Message Content */}
-                    <div className="flex-1 text-center md:text-left">
-                      <div className="text-4xl md:text-5xl text-blue-600 mb-4">
-                        "
-                      </div>
-                      <p className="text-lg md:text-xl text-gray-700 leading-relaxed mb-6">
-                        {t("ceo.quote")}
-                      </p>
-                      <div className="border-t border-gray-200 pt-6">
-                        <p className="font-bold text-gray-900 text-lg">
-                          {t("ceo.name")}
-                        </p>
-                        <p className="text-gray-600">{t("ceo.title")}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Compare Plans Section - NEW */}
-          <section className="py-16 md:py-24 bg-white border-b-4 border-emerald-500">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-12">
-                <h2 className="text-3xl md:text-5xl font-bold text-gray-900 font-outfit mb-4">
-                  {t("plans.title")}
-                </h2>
-                <p className="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
-                  {t("plans.subtitle")}
-                </p>
-              </div>
-
-              {/* Comparison Table */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
-                {/* Bronze Plan */}
-                <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-8 border-2 border-amber-200 hover:border-amber-400 transition-all hover:shadow-xl">
-                  <div className="text-center mb-6">
-                    <div className="inline-block bg-amber-100 px-4 py-1 rounded-full text-amber-800 text-sm font-bold mb-4">
-                      {t("plans.bronze.badge")}
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                      {t("plans.bronze.name")}
-                    </h3>
-                    <div className="text-5xl font-bold text-gray-900 mb-2">
-                      {t("plans.bronze.price")}
-                      <span className="text-xl text-gray-600">
-                        {t("plans.bronze.perMonth")}
-                      </span>
-                    </div>
-                    <p className="text-gray-600 text-sm">
-                      {t("plans.bronze.bestFor")}
-                    </p>
-                  </div>
-
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.bronze.feature1Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.bronze.feature1Desc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.bronze.feature2Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.bronze.feature2Desc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.bronze.feature3Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.bronze.feature3Desc")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <a
-                    href="https://app.menodao.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full py-4 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-center transition-all hover:scale-105"
-                  >
-                    {t("plans.bronze.cta")}
+                </details>
+                <p>
+                  {t("plans.notSure")}{" "}
+                  <a href="https://chat.whatsapp.com/ItBoBWNdvPG7LGt8Ieu13C?mode=wwt">
+                    {t("plans.chatWhatsApp")}
                   </a>
-                </div>
-
-                {/* Silver Plan */}
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border-4 border-blue-400 hover:border-blue-500 transition-all hover:shadow-2xl relative">
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg">
-                    {t("plans.mostPopular")}
-                  </div>
-
-                  <div className="text-center mb-6 mt-4">
-                    <div className="inline-block bg-blue-100 px-4 py-1 rounded-full text-blue-800 text-sm font-bold mb-4">
-                      {t("plans.silver.badge")}
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                      {t("plans.silver.name")}
-                    </h3>
-                    <div className="text-5xl font-bold text-gray-900 mb-2">
-                      {t("plans.silver.price")}
-                      <span className="text-xl text-gray-600">
-                        {t("plans.silver.perMonth")}
-                      </span>
-                    </div>
-                    <p className="text-gray-600 text-sm">
-                      {t("plans.silver.bestFor")}
-                    </p>
-                  </div>
-
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.silver.feature1Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.silver.feature1Desc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.silver.feature2Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.silver.feature2Desc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.silver.feature3Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.silver.feature3Desc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.silver.feature4Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.silver.feature4Desc")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <a
-                    href="https://app.menodao.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-center transition-all hover:scale-105 shadow-lg"
-                  >
-                    {t("plans.silver.cta")}
-                  </a>
-                </div>
-
-                {/* Gold Plan */}
-                <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl p-8 border-2 border-orange-300 hover:border-orange-400 transition-all hover:shadow-xl">
-                  <div className="text-center mb-6">
-                    <div className="inline-block bg-orange-100 px-4 py-1 rounded-full text-orange-800 text-sm font-bold mb-4">
-                      {t("plans.gold.badge")}
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                      {t("plans.gold.name")}
-                    </h3>
-                    <div className="text-5xl font-bold text-gray-900 mb-2">
-                      {t("plans.gold.price")}
-                      <span className="text-xl text-gray-600">
-                        {t("plans.gold.perMonth")}
-                      </span>
-                    </div>
-                    <p className="text-gray-600 text-sm">
-                      {t("plans.gold.bestFor")}
-                    </p>
-                  </div>
-
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.gold.feature1Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.gold.feature1Desc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.gold.feature2Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.gold.feature2Desc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.gold.feature3Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.gold.feature3Desc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("plans.gold.feature4Title")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("plans.gold.feature4Desc")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <a
-                    href="https://app.menodao.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full py-4 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl text-center transition-all hover:scale-105"
-                  >
-                    {t("plans.gold.cta")}
-                  </a>
-                </div>
-              </div>
-
-              {/* Real-World Example */}
-              <div className="bg-gradient-to-r from-emerald-50 to-blue-50 rounded-2xl p-8 md:p-12 border-2 border-emerald-200">
-                <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 text-center">
-                  {t("plans.savings.title")}
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="bg-white rounded-xl p-6 shadow-lg">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
-                        <X className="h-6 w-6 text-red-600" />
-                      </div>
-                      <h4 className="text-xl font-bold text-gray-900">
-                        {t("plans.savings.withoutTitle")}
-                      </h4>
-                    </div>
-                    <div className="space-y-3 text-gray-700">
-                      <p>
-                        • {t("plans.savings.toothache")}{" "}
-                        <span className="font-bold text-red-600">
-                          KES 5,000
-                        </span>
-                      </p>
-                      <p>
-                        • {t("plans.savings.filling")}{" "}
-                        <span className="font-bold text-red-600">
-                          KES 8,000
-                        </span>
-                      </p>
-                      <p>
-                        • {t("plans.savings.cleaning")}{" "}
-                        <span className="font-bold text-red-600">
-                          KES 3,000
-                        </span>
-                      </p>
-                      <p>
-                        • {t("plans.savings.checkup")}{" "}
-                        <span className="font-bold text-red-600">
-                          KES 2,000
-                        </span>
-                      </p>
-                      <div className="border-t-2 border-gray-200 pt-3 mt-3">
-                        <p className="text-xl font-bold text-red-600">
-                          {t("plans.savings.withoutTotal")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-emerald-400">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
-                        <CheckCircle2 className="h-6 w-6 text-emerald-600" />
-                      </div>
-                      <h4 className="text-xl font-bold text-gray-900">
-                        {t("plans.savings.withTitle")}
-                      </h4>
-                    </div>
-                    <div className="space-y-3 text-gray-700">
-                      <p>
-                        • {t("plans.savings.toothache")}{" "}
-                        <span className="font-bold text-emerald-600">
-                          {t("plans.savings.included")}
-                        </span>
-                      </p>
-                      <p>
-                        • {t("plans.savings.filling")}{" "}
-                        <span className="font-bold text-emerald-600">
-                          {t("plans.savings.included")}
-                        </span>
-                      </p>
-                      <p>
-                        • {t("plans.savings.cleaning")}{" "}
-                        <span className="font-bold text-emerald-600">
-                          {t("plans.savings.included")}
-                        </span>
-                      </p>
-                      <p>
-                        • {t("plans.savings.checkup")}{" "}
-                        <span className="font-bold text-emerald-600">
-                          {t("plans.savings.unlimited")}
-                        </span>
-                      </p>
-                      <div className="border-t-2 border-emerald-200 pt-3 mt-3">
-                        <p className="text-xl font-bold text-emerald-600">
-                          {t("plans.savings.withTotal")}
-                        </p>
-                        <p className="text-sm text-gray-600 mt-1">
-                          {t("plans.savings.withYearly")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <p className="text-center text-lg font-bold text-gray-900 mt-8">
-                  <Trans
-                    i18nKey="plans.savings.savingsMessage"
-                    components={{
-                      highlight: (
-                        <span className="text-emerald-600" />
-                      ),
-                    }}
-                  />
                 </p>
               </div>
+            </section>
 
-              {/* Not Sure CTA */}
-              <div className="text-center mt-12">
-                <p className="text-gray-600 mb-4">{t("plans.notSure")}</p>
-                <a
-                  href="https://chat.whatsapp.com/ItBoBWNdvPG7LGt8Ieu13C?mode=wwt"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-all hover:scale-105"
-                >
-                  <MessageCircle className="h-5 w-5" />
-                  {t("plans.chatWhatsApp")}
-                </a>
-              </div>
-            </div>
-          </section>
-
-          {/* Why MenoDAO Section */}
-          <section className="py-20 md:py-32 bg-[#F8FAFC]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center space-y-4 mb-12 md:mb-16">
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 font-outfit">
-                  {t("whyMenodao.title")}
-                </h2>
-                <p className="text-base md:text-lg text-gray-600 max-w-2xl mx-auto">
-                  {t("whyMenodao.subtitle")}
-                </p>
-              </div>
-
-              {/* Three-Column Feature Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                {/* Card 1: Pay Small, Small */}
-                <div className="bg-white rounded-xl p-6 md:p-8 shadow-xl hover:shadow-2xl transition-shadow duration-300">
-                  <div className="flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 mb-6">
-                    <Banknote className="h-8 w-8 text-blue-600" />
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-4 font-outfit">
-                    {t("whyMenodao.card1Title")}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed mb-4">
-                    {t("whyMenodao.card1Desc")}
-                  </p>
-                  <p className="text-emerald-600 font-bold">
-                    {t("whyMenodao.card1Highlight")}
-                  </p>
-                </div>
-
-                {/* Card 2: Catch Problems Early */}
-                <div className="bg-white rounded-xl p-6 md:p-8 shadow-xl hover:shadow-2xl transition-shadow duration-300 border-2 border-[#F97316]">
-                  <div className="flex items-center justify-center w-16 h-16 rounded-full bg-orange-100 mb-6">
-                    <Syringe className="h-8 w-8 text-[#F97316]" />
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-4 font-outfit">
-                    {t("whyMenodao.card2Title")}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed mb-4">
-                    {t("whyMenodao.card2Desc")}
-                  </p>
-                  <p className="text-orange-600 font-bold">
-                    {t("whyMenodao.card2Highlight")}
-                  </p>
-                </div>
-
-                {/* Card 3: Your Community, Your Rules */}
-                <div className="bg-white rounded-xl p-6 md:p-8 shadow-xl hover:shadow-2xl transition-shadow duration-300">
-                  <div className="flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 mb-6">
-                    <Users className="h-8 w-8 text-blue-600" />
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-4 font-outfit">
-                    {t("whyMenodao.card3Title")}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed mb-4">
-                    {t("whyMenodao.card3Desc")}
-                  </p>
-                  <p className="text-blue-600 font-bold">
-                    {t("whyMenodao.card3Highlight")}
-                  </p>
+            <section className="forest">
+              <div>
+                <h2>{t("whyMenodao.title")}</h2>
+                <p>{t("whyMenodao.subtitle")}</p>
+                <div className="columns">
+                  {[1, 2, 3].map((n) => (
+                    <article key={n}>
+                      <h3>{t(`whyMenodao.card${n}Title`)}</h3>
+                      <p>{t(`whyMenodao.card${n}Desc`)}</p>
+                    </article>
+                  ))}
                 </div>
               </div>
+            </section>
 
-              {/* CTA */}
-              <div className="text-center mt-12">
-                <a
-                  href="https://app.menodao.org"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block px-10 py-5 bg-blue-600 hover:bg-blue-700 text-white text-lg font-bold rounded-xl transition-all hover:scale-105 shadow-xl"
-                >
-                  {t("whyMenodao.cta")}
-                </a>
-                <p className="text-gray-500 text-sm mt-4">
-                  {t("whyMenodao.ctaSubtext")}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Chama Rules Transparency Section */}
-          <section className="py-20 md:py-32 bg-white border-t-4 border-blue-600">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              {/* Section Header */}
-              <div className="text-center mb-16">
-                <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-                  {t("chamaRules.badge")}
-                </span>
-                <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mt-4">
-                  {t("chamaRules.title")}
-                </h2>
-                <p className="text-lg text-gray-600 mt-4 max-w-3xl mx-auto">
-                  {t("chamaRules.subtitle")}
-                </p>
-              </div>
-
-              {/* Rules Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                {/* Coverage Start Times Card */}
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border-2 border-blue-200">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
-                      <Clock className="h-6 w-6 text-white" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900">
-                      {t("chamaRules.coverageTitle")}
-                    </h3>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0 mt-1" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("chamaRules.emergencyTitle")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("chamaRules.emergencyDesc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0 mt-1" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("chamaRules.majorTitle")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("chamaRules.majorDesc")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+            <section>
+              <div className="split">
+                <div>
+                  <h2>{t("chamaRules.title")}</h2>
+                  <p>{t("chamaRules.subtitle")}</p>
                 </div>
-
-                {/* Instant Coverage Card */}
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border-2 border-green-200">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center">
-                      <Zap className="h-6 w-6 text-white" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900">
-                      {t("chamaRules.instantTitle")}
-                    </h3>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0 mt-1" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("chamaRules.upfrontTitle")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("chamaRules.upfrontDesc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0 mt-1" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("chamaRules.zeroWaitTitle")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("chamaRules.zeroWaitDesc")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Money Safety Card */}
-                <div className="rounded-2xl border border-emerald-900/15 bg-emerald-50 p-8">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 bg-emerald-800 rounded-full flex items-center justify-center">
-                      <Shield className="h-6 w-6 text-white" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900">
-                      {t("chamaRules.moneyTitle")}
-                    </h3>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-800 shrink-0 mt-1" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("chamaRules.treasuryTitle")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("chamaRules.treasuryDesc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-800 shrink-0 mt-1" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("chamaRules.auditedTitle")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("chamaRules.auditedDesc")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Community Governance Card */}
-                <div className="bg-gradient-to-br from-orange-50 to-yellow-50 rounded-2xl p-8 border-2 border-orange-200">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center">
-                      <Users className="h-6 w-6 text-white" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900">
-                      {t("chamaRules.memberOwnedTitle")}
-                    </h3>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-orange-600 shrink-0 mt-1" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("chamaRules.voiceTitle")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("chamaRules.voiceDesc")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-orange-600 shrink-0 mt-1" />
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {t("chamaRules.noFeesTitle")}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          {t("chamaRules.noFeesDesc")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Trust Statement */}
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 md:p-12 text-center text-white">
-                <h3 className="text-2xl md:text-3xl font-bold mb-4">
-                  {t("chamaRules.trustTitle")}
-                </h3>
-                <p className="text-lg md:text-xl text-blue-100 max-w-3xl mx-auto">
-                  {t("chamaRules.trustDesc")}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Transparent Technology Section */}
-          <section className="py-20 md:py-32 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              {/* Title */}
-              <div className="text-center mb-12 md:mb-16">
-                <p className="text-xs md:text-sm text-gray-500 uppercase tracking-widest">
-                  {t("technology.badge")}
-                </p>
-              </div>
-
-              {/* Two-Column Layout */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16 items-center">
-                {/* Left: Text Content */}
-                <div className="space-y-8">
-                  <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 font-outfit">
-                    {t("technology.title")}
-                  </h2>
-
-                  {/* Feature List */}
-                  <div className="space-y-6">
-                    <div className="flex items-start space-x-4">
-                      <CheckCircle2 className="h-6 w-6 text-[#22C55E] shrink-0 mt-1" />
-                      <div>
-                        <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2">
-                          {t("technology.ledgerTitle")}
-                        </h3>
-                        <p className="text-gray-600 leading-relaxed">
-                          {t("technology.ledgerDesc")}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start space-x-4">
-                      <CheckCircle2 className="h-6 w-6 text-[#22C55E] shrink-0 mt-1" />
-                      <div>
-                        <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2">
-                          {t("technology.privacyTitle")}
-                        </h3>
-                        <p className="text-gray-600 leading-relaxed">
-                          {t("technology.privacyDesc")}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start space-x-4">
-                      <CheckCircle2 className="h-6 w-6 text-[#22C55E] shrink-0 mt-1" />
-                      <div>
-                        <h3 className="text-lg md:text-xl font-semibold text-gray-900 mb-2">
-                          {t("technology.paymentsTitle")}
-                        </h3>
-                        <p className="text-gray-600 leading-relaxed">
-                          {t("technology.paymentsDesc")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right: Phone Mockup */}
-                <div className="flex items-center justify-center">
-                  <div className="relative w-64 md:w-80 h-[500px] md:h-[600px]">
-                    {/* Phone Frame */}
-                    <div className="absolute inset-0 bg-gray-900 rounded-[3rem] p-3 md:p-4 shadow-2xl">
-                      {/* Phone Screen */}
-                      <div className="w-full h-full bg-gray-800 rounded-[2.5rem] p-4 md:p-6 flex flex-col items-center justify-center relative overflow-hidden">
-                        {/* Card with Blue Background */}
-                        <div className="w-full bg-[#3B82F6] rounded-2xl p-6 md:p-8 text-white space-y-4">
-                          <div className="text-sm md:text-base text-blue-100">
-                            {t("technology.balanceLabel")}
-                          </div>
-                          <div className="text-3xl md:text-4xl font-bold">
-                            KES 500
-                          </div>
-                          <div className="flex items-center justify-center">
-                            <span className="bg-[#22C55E] text-white text-xs md:text-sm font-semibold px-3 py-1 rounded-full">
-                              {t("technology.activeMember")}
-                            </span>
-                          </div>
+                <div>
+                  {[
+                    ["coverage", "emergency", "major"],
+                    ["instant", "upfront", "zeroWait"],
+                    ["money", "treasury", "audited"],
+                    ["memberOwned", "voice", "noFees"],
+                  ].map(([group, ...items]) => (
+                    <details key={group} open={group === "coverage"}>
+                      <summary>{t(`chamaRules.${group}Title`)}</summary>
+                      {items.map((item) => (
+                        <div key={item}>
+                          <strong>{t(`chamaRules.${item}Title`)}</strong>
+                          <p>{t(`chamaRules.${item}Desc`)}</p>
                         </div>
-
-                        {/* Floating Orange Button */}
-                        <div className="absolute bottom-6 right-6 w-12 h-12 md:w-14 md:h-14 bg-[#F97316] rounded-full flex items-center justify-center shadow-lg">
-                          <span className="text-white text-2xl md:text-3xl font-bold">
-                            +
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                      ))}
+                    </details>
+                  ))}
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* Payments & Compliance */}
-          <section
-            id="payments-compliance"
-            className="py-20 md:py-28 bg-gradient-to-br from-slate-50 to-emerald-50 border-y border-emerald-100"
-          >
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-              <span className="bg-emerald-100 text-emerald-800 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider inline-block">
-                {t("paymentsCompliance.badge")}
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mt-4 font-outfit">
-                {t("paymentsCompliance.title")}
-              </h2>
-              <div className="mt-8 space-y-4 text-lg text-gray-700 leading-relaxed">
-                <p>{t("paymentsCompliance.body1")}</p>
-                <p className="font-semibold text-gray-900">
-                  {t("paymentsCompliance.body2")}
-                </p>
-                <p>{t("paymentsCompliance.body3")}</p>
-              </div>
-              <Link
-                href="/compliance"
-                className="inline-block mt-8 text-emerald-700 hover:text-emerald-800 font-semibold underline underline-offset-4"
-              >
-                {t("paymentsCompliance.readMore")}
-              </Link>
-            </div>
-          </section>
-
-          {/* About Section */}
-          <section id="about" className="scroll-mt-20 py-20 md:py-32 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-12 md:mb-16">
-                <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block mb-4">
-                  {t("about.badge")}
-                </span>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 font-outfit mt-4">
-                  {t("about.title")}
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                <div className="space-y-6">
-                  <p className="text-lg text-gray-600 leading-relaxed">
-                    {t("about.desc1")}
-                  </p>
-                  <p className="text-lg text-gray-600 leading-relaxed">
-                    {t("about.desc2")}
-                  </p>
-                  <div className="flex flex-wrap gap-4 mt-8">
-                    <div className="bg-blue-50 rounded-lg p-4 flex-1 min-w-[150px]">
-                      <div className="text-3xl font-bold text-blue-600">
-                        2025
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        {t("about.founded")}
-                      </div>
-                    </div>
-                    <div className="bg-green-50 rounded-lg p-4 flex-1 min-w-[150px]">
-                      <div className="text-3xl font-bold text-green-600">
-                        100%
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        {t("about.communityOwned")}
-                      </div>
-                    </div>
-                    <div className="bg-orange-50 rounded-lg p-4 flex-1 min-w-[150px]">
-                      <div className="text-3xl font-bold text-orange-600">
-                        KES 300+
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        {t("about.monthlyStart")}
-                      </div>
-                    </div>
-                  </div>
+            <section className="mint" id="payments-compliance">
+              <div className="pair">
+                <div>
+                  <h2>{t("technology.title")}</h2>
+                  {["ledger", "privacy", "payments"].map((item) => (
+                    <p key={item}>
+                      <strong>{t(`technology.${item}Title`)}. </strong>
+                      {t(`technology.${item}Desc`)}
+                    </p>
+                  ))}
                 </div>
-                <div className="relative rounded-2xl overflow-hidden min-h-[400px] shadow-xl">
+                <div>
+                  <h2>{t("paymentsCompliance.title")}</h2>
+                  {[1, 2, 3].map((n) => (
+                    <p key={n}>{t(`paymentsCompliance.body${n}`)}</p>
+                  ))}
+                  <Link href="/compliance">
+                    {t("paymentsCompliance.readMore")}
+                  </Link>
+                </div>
+              </div>
+            </section>
+
+            <section id="about">
+              <div className="pair">
+                <div className="story-photo">
                   <Image
                     src="/gallery/image-1.jpg"
-                    alt="MenoDAO Community"
+                    alt=""
                     fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
+                    sizes="(max-width: 800px) 100vw, 50vw"
                     className="object-cover"
-                    loading="lazy"
-                    quality={90}
-                    placeholder="blur"
-                    blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAUH/8QAIhAAAgEDAwUBAAAAAAAAAAAAAQIDAAQRBRIhBhMiMUFR/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAZEQADAQEBAAAAAAAAAAAAAAABAgMAETH/2gAMAwEAAhEDEQA/ANB6f6ouNS1O2huLWGONySoRiTwODz+1J3frC8tbueCO0t2WKRkBZjk4JGT7+0pTqpEwMjmT1LP/2Q=="
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-blue-900/30 to-transparent" />
+                </div>
+                <div>
+                  <h2>{t("about.title")}</h2>
+                  <p>{t("about.desc1")}</p>
+                  <p>{t("about.desc2")}</p>
+                  <blockquote>
+                    “{t("ceo.quote")}”
+                    <cite>
+                      {t("ceo.name")} · {t("ceo.title")}
+                    </cite>
+                  </blockquote>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* Services Section */}
-          <section id="services" className="scroll-mt-20 py-20 md:py-32 bg-[#F8FAFC]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-12 md:mb-16">
-                <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block mb-4">
-                  {t("services.badge")}
-                </span>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 font-outfit mt-4">
-                  {t("services.title")}
-                </h2>
-                <p className="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">
-                  {t("services.subtitle")}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Bronze Package */}
-                <div className="bg-white rounded-xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                  <div className="text-center mb-6">
-                    <div className="bg-amber-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Star className="h-8 w-8 text-amber-600" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900 font-outfit mb-2">
-                      {t("services.bronze.name")}
-                    </h3>
-                    <div className="text-4xl font-bold text-gray-900 mb-2">
-                      {t("services.bronze.price")}
-                      <span className="text-lg text-gray-500 font-normal">
-                        {t("services.bronze.perMonth")}
-                      </span>
-                    </div>
-                  </div>
-                  <ul className="space-y-3 mb-8">
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.bronze.feature1")}
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.bronze.feature2")}
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.bronze.feature3")}
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* Silver Package */}
-                <div className="bg-white rounded-xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-2 border-blue-200">
-                  <div className="text-center mb-6">
-                    <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Heart className="h-8 w-8 text-blue-600" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900 font-outfit mb-2">
-                      {t("services.silver.name")}
-                    </h3>
-                    <div className="text-4xl font-bold text-gray-900 mb-2">
-                      {t("services.silver.price")}
-                      <span className="text-lg text-gray-500 font-normal">
-                        {t("services.silver.perMonth")}
-                      </span>
-                    </div>
-                  </div>
-                  <ul className="space-y-3 mb-8">
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.silver.feature1")}
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.silver.feature2")}
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.silver.feature3")}
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.silver.feature4")}
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-
-                {/* Gold Package */}
-                <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-2 border-orange-300">
-                  <div className="text-center mb-6">
-                    <div className="bg-orange-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Star className="h-8 w-8 text-orange-600" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900 font-outfit mb-2">
-                      {t("services.gold.name")}
-                    </h3>
-                    <div className="text-sm font-semibold text-orange-600 mb-2">
-                      {t("services.recommended")}
-                    </div>
-                    <div className="text-4xl font-bold text-gray-900 mb-2">
-                      {t("services.gold.price")}
-                      <span className="text-lg text-gray-500 font-normal">
-                        {t("services.gold.perMonth")}
-                      </span>
-                    </div>
-                  </div>
-                  <ul className="space-y-3 mb-8">
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.gold.feature1")}
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.gold.feature2")}
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.gold.feature3")}
-                      </span>
-                    </li>
-                    <li className="flex items-start">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 mr-3 shrink-0 mt-0.5" />
-                      <span className="text-gray-600">
-                        {t("services.gold.feature4")}
-                      </span>
-                    </li>
-                  </ul>
+            <section className="mint">
+              <div>
+                <h2>{t("testimonials.title")}</h2>
+                <div className="pair quotes">
+                  {testimonials.map((member) => (
+                    <blockquote key={member.name}>
+                      “{member.text}”
+                      <cite>
+                        {member.name} · {member.location}
+                      </cite>
+                    </blockquote>
+                  ))}
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* Testimonials Section - SOCIAL PROOF */}
-          <section className="py-16 md:py-24 bg-gradient-to-br from-green-50 to-emerald-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-12">
-                <span className="bg-green-100 text-green-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-                  {t("testimonials.badge")}
-                </span>
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mt-4">
-                  {t("testimonials.title")}
-                </h2>
-                <p className="text-lg text-gray-600 mt-4">
-                  {t("testimonials.subtitle")}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {testimonials.map((testimonial, index) => (
-                  <div
-                    key={index}
-                    className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all border-2 border-green-100"
-                  >
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
-                        {testimonial.name.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-bold text-gray-900">
-                          {testimonial.name}
-                        </p>
-                        <p className="text-sm text-gray-600 flex items-center gap-1">
-                          <MapPin className="h-3 w-3" />
-                          {testimonial.location}
-                        </p>
-                      </div>
+            <section id="gallery">
+              <div>
+                <h2>{t("gallery.title")}</h2>
+                <p>{t("gallery.subtitle")}</p>
+                <div className="photos">
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <div key={i}>
+                      <Image
+                        src={`/gallery/image-${i + 1}.jpg`}
+                        alt=""
+                        fill
+                        sizes="(max-width: 800px) 50vw, 25vw"
+                        className="object-cover"
+                      />
                     </div>
-                    <p className="text-gray-700 leading-relaxed mb-4">
-                      "{testimonial.text}"
-                    </p>
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                      <span className="text-xs text-gray-500">
-                        {testimonial.treatment}
-                      </span>
-                      <span className="text-sm font-bold text-green-600">
-                        {t("testimonials.saved", {
-                          amount: testimonial.savings,
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
+            </section>
 
-              {/* CTA */}
-              <div className="text-center mt-12">
-                <a
-                  href="https://app.menodao.org"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block px-10 py-5 bg-green-600 hover:bg-green-700 text-white text-lg font-bold rounded-xl transition-all hover:scale-105 shadow-xl"
-                >
-                  {t("testimonials.cta")}
-                </a>
-              </div>
-            </div>
-          </section>
-
-          {/* Gallery Section */}
-          <section id="gallery" className="scroll-mt-20 py-20 md:py-32 bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-12 md:mb-16">
-                <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block mb-4">
-                  {t("gallery.badge")}
-                </span>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 font-outfit mt-4">
-                  {t("gallery.title")}
-                </h2>
-                <p className="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">
-                  {t("gallery.subtitle")}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {/* Gallery images - Will try to load from /gallery/ directory (up to 16 images) */}
-                {Array.from({ length: 16 }).map((_, index) => (
-                  <GalleryImage key={index} index={index} />
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Contact Section */}
-          <section id="contact" className="scroll-mt-20 py-20 md:py-32 bg-[#F8FAFC]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-12 md:mb-16">
-                <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm inline-block mb-4">
-                  {t("contact.badge")}
-                </span>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 font-outfit mt-4">
-                  {t("contact.title")}
-                </h2>
-                <p className="text-lg text-gray-600 mt-4 max-w-2xl mx-auto">
-                  {t("contact.subtitle")}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-12">
-                {/* Option 1: Sign Up Directly */}
-                <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-2xl p-8 shadow-xl border-2 border-emerald-300 hover:border-emerald-400 transition-all">
-                  <div className="bg-emerald-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <UserPlus className="h-8 w-8 text-emerald-600" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-gray-900 font-outfit mb-4 text-center">
-                    {t("contact.signUpTitle")}
-                  </h3>
-                  <p className="text-gray-700 mb-6 text-center leading-relaxed">
-                    {t("contact.signUpDesc")}
-                  </p>
-                  <a
-                    href="https://app.menodao.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full py-4 bg-blue-600 hover:bg-blue-700 text-white text-lg font-bold rounded-xl text-center transition-all hover:scale-105 shadow-lg"
-                  >
-                    {t("contact.signUpCta")}
+            <section id="contact" className="mint">
+              <div>
+                <h2>{t("contact.title")}</h2>
+                <p>{t("contact.subtitle")}</p>
+                <div className="pair options">
+                  <article>
+                    <h3>{t("contact.signUpTitle")}</h3>
+                    <p>{t("contact.signUpDesc")}</p>
+                    <a className="action" href="https://app.menodao.org">
+                      {t("contact.signUpCta")}
+                    </a>
+                  </article>
+                  <article>
+                    <h3>{t("contact.whatsappTitle")}</h3>
+                    <p>{t("contact.whatsappDesc")}</p>
+                    <a
+                      className="action"
+                      href="https://wa.me/254743178950?text=Hi%2C%20I%20want%20to%20join%20the%20MenoDAO%20WhatsApp%20community"
+                    >
+                      {t("contact.whatsappCta")}
+                    </a>
+                  </article>
+                </div>
+                <div className="contacts">
+                  <a href={`https://wa.me/${companyInfo.whatsapp}`}>
+                    {companyInfo.phone}
                   </a>
-                  <p className="text-center text-sm text-gray-600 mt-4">
-                    {t("contact.signUpNote")}
-                  </p>
-                </div>
-
-                {/* Option 2: Join WhatsApp First */}
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 shadow-xl border-2 border-green-300 hover:border-green-400 transition-all">
-                  <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <MessageCircle className="h-8 w-8 text-green-600" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-gray-900 font-outfit mb-4 text-center">
-                    {t("contact.whatsappTitle")}
-                  </h3>
-                  <p className="text-gray-700 mb-6 text-center leading-relaxed">
-                    {t("contact.whatsappDesc")}
-                  </p>
-                  <a
-                    href="https://wa.me/254743178950?text=Hi%2C%20I%20want%20to%20join%20the%20MenoDAO%20WhatsApp%20community"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full py-4 bg-green-600 hover:bg-green-700 text-white text-lg font-bold rounded-xl text-center transition-all hover:scale-105 shadow-lg"
-                  >
-                    {t("contact.whatsappCta")}
+                  <a href={`mailto:${companyInfo.email}`}>
+                    {companyInfo.email}
                   </a>
-                  <p className="text-center text-sm text-gray-600 mt-4">
-                    {t("contact.whatsappNote")}
-                  </p>
+                  <span>{t("contact.locationCity")}</span>
                 </div>
               </div>
-
-              {/* Contact Info */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                {/* WhatsApp */}
-                <a
-                  href="https://wa.me/254743178950"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 text-center group"
-                >
-                  <div className="bg-green-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-green-200 transition-colors">
-                    <MessageCircle className="h-6 w-6 text-green-600" />
-                  </div>
-                  <h3 className="text-lg font-bold text-gray-900 font-outfit mb-2">
-                    {t("contact.whatsappLabel")}
-                  </h3>
-                  <p className="text-gray-600 text-sm mb-2">
-                    {t("contact.whatsappPhone")}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {t("contact.whatsappQuick")}
-                  </p>
-                </a>
-
-                {/* Location */}
-                <div className="bg-white rounded-xl p-6 shadow-lg text-center">
-                  <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <MapPin className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <h3 className="text-lg font-bold text-gray-900 font-outfit mb-2">
-                    {t("contact.locationLabel")}
-                  </h3>
-                  <p className="text-gray-600 text-sm mb-2">
-                    {t("contact.locationCity")}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {t("contact.locationServing")}
-                  </p>
-                </div>
-
-                {/* Email */}
-                <a
-                  href="mailto:info@menodao.org"
-                  className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 text-center group"
-                >
-                  <div className="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-orange-200 transition-colors">
-                    <Mail className="h-6 w-6 text-orange-600" />
-                  </div>
-                  <h3 className="text-lg font-bold text-gray-900 font-outfit mb-2">
-                    {t("contact.emailLabel")}
-                  </h3>
-                  <p className="text-gray-600 text-sm mb-2">
-                    {t("contact.emailAddress")}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {t("contact.emailInquiries")}
-                  </p>
-                </a>
-              </div>
-            </div>
-          </section>
+            </section>
+          </div>
 
           {/* Footer */}
-          <footer className="bg-[#0F172A] text-white py-12 md:py-16">
+          <footer className="bg-[#10372e] text-white py-12 md:py-16">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               {/* Top Section */}
               <div className="flex flex-col md:flex-row items-center justify-between mb-8 md:mb-12">
                 <div className="flex items-center mb-4 md:mb-0">
-                  <img
+                  <Image
+                    width={48}
+                    height={48}
+                    unoptimized
                     src="/logo.png"
                     alt="MenoDAO Logo"
-                    className="h-10 w-10 md:h-12 md:w-12"
+                    className="h-10 w-10 rounded-lg bg-white p-1 md:h-12 md:w-12"
                     onError={(e) => {
                       e.currentTarget.src = "/logo.svg";
                     }}
                   />
                 </div>
-                <p className="text-gray-400 text-center md:text-left flex-1 mx-4">
+                <p className="text-emerald-50/85 text-center md:text-left flex-1 mx-4">
                   {t("footer.tagline")}
                 </p>
                 <a
                   href="https://app.menodao.org"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 md:mt-0 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 shadow-lg"
+                  className="mt-4 md:mt-0 px-6 py-3 bg-white hover:bg-emerald-50 text-emerald-950 font-semibold rounded-lg transition-colors duration-200 shadow-lg"
                 >
                   {t("footer.launchApp")}
                 </a>
@@ -1618,7 +582,7 @@ export default function Home() {
                   href="https://wa.me/254743178950"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition-colors duration-200"
+                  className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors duration-200"
                   aria-label="WhatsApp"
                 >
                   <MessageCircle className="h-5 w-5 text-white" />
@@ -1627,7 +591,7 @@ export default function Home() {
                   href="https://tiktok.com/@yourfavdrpapi"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition-colors duration-200"
+                  className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors duration-200"
                   aria-label="TikTok"
                 >
                   <svg
@@ -1642,7 +606,7 @@ export default function Home() {
                   href="https://instagram.com/menodao"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition-colors duration-200"
+                  className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors duration-200"
                   aria-label="Instagram"
                 >
                   <Instagram className="h-5 w-5 text-white" />
@@ -1650,49 +614,17 @@ export default function Home() {
               </div>
 
               {/* Company Info & Copyright */}
-              <div className="border-t border-gray-800 pt-8">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                  {/* Registration Info */}
-                  <div className="text-center md:text-left">
-                    <h4 className="text-white font-semibold mb-2">
-                      {t("footer.registeredCooperative")}
-                    </h4>
-                    <p className="text-sm text-gray-400">
-                      Reg. No: {companyInfo.registrationNumber}
-                    </p>
-                  </div>
-
-                  {/* Physical Address */}
-                  <div className="text-center md:text-left">
-                    <h4 className="text-white font-semibold mb-2 flex items-center justify-center md:justify-start gap-2">
-                      <MapPin className="h-4 w-4" />
-                      {t("footer.officeLocation")}
-                    </h4>
-                    <p className="text-sm text-gray-400">
-                      {companyInfo.physicalAddress}
-                    </p>
-                  </div>
-
-                  {/* Contact */}
-                  <div className="text-center md:text-left">
-                    <h4 className="text-white font-semibold mb-2">
-                      {t("footer.contactUs")}
-                    </h4>
-                    <p className="text-sm text-gray-400">{companyInfo.email}</p>
-                    <p className="text-sm text-gray-400">{companyInfo.phone}</p>
-                  </div>
-                </div>
-
+              <div className="border-t border-white/20 pt-8">
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-4">
                   <Link
                     href="/compliance"
-                    className="text-sm text-gray-400 hover:text-white underline underline-offset-4"
+                    className="text-sm text-emerald-50/85 hover:text-white underline underline-offset-4"
                   >
                     {t("footer.compliance")}
                   </Link>
                   <LanguageSwitcher className="border-gray-600 text-gray-300" />
                 </div>
-                <p className="text-sm md:text-base text-gray-400 text-center">
+                <p className="text-sm md:text-base text-emerald-50/85 text-center">
                   {t("footer.copyright", { year: new Date().getFullYear() })}
                 </p>
               </div>
