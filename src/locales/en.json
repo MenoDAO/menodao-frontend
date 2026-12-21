@@ -630,7 +630,7 @@
   "footer.officeLocation": "Office Location",
   "footer.contactUs": "Contact Us",
   "footer.compliance": "Compliance",
-  "footer.copyright": "© 2025 MenoDAO. All rights reserved.",
+  "footer.copyright": "© {{year}} MenoDAO. All rights reserved.",
   "howItWorks.badge": "How It Works",
   "howItWorks.title": "How",
   "howItWorks.titleHighlight": "MenoDAO Works",

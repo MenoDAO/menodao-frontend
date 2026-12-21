@@ -1693,7 +1693,7 @@ export default function Home() {
                   <LanguageSwitcher className="border-gray-600 text-gray-300" />
                 </div>
                 <p className="text-sm md:text-base text-gray-400 text-center">
-                  {t("footer.copyright")}
+                  {t("footer.copyright", { year: new Date().getFullYear() })}
                 </p>
               </div>
             </div>

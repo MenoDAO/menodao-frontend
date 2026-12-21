@@ -630,7 +630,7 @@
   "footer.officeLocation": "Mahali pa Ofisi",
   "footer.contactUs": "Wasiliana Nasi",
   "footer.compliance": "Uzingatifu",
-  "footer.copyright": "© 2025 MenoDAO. Haki zote zimehifadhiwa.",
+  "footer.copyright": "© {{year}} MenoDAO. Haki zote zimehifadhiwa.",
   "howItWorks.badge": "Jinsi Inavyofanya Kazi",
   "howItWorks.title": "Jinsi",
   "howItWorks.titleHighlight": "MenoDAO Inavyofanya Kazi",
