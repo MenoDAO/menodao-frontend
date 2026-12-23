@@ -72,7 +72,7 @@ class AdminApiClient {
   }
 
   grantAccess() {
-    return this.request<{allowed:boolean; founder:boolean; reviewer:boolean; configured:boolean; ai:boolean}>("/admin/grants/access", {cache:"no-store"});
+    return this.request<{allowed:boolean; founder:boolean; reviewer:boolean; configured:boolean; ai:boolean; backup?:{connected:boolean;syncedAt?:string;pending:boolean;retrying:boolean}}>("/admin/grants/access", {cache:"no-store"});
   }
 
   grants<T>(op:string, input:Record<string,unknown>={}) {

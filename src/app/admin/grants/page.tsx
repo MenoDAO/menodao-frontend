@@ -13,6 +13,7 @@ import {
   type RecordView,
   type Lead,
 } from "./model";
+import Discovery, { Backup, downloadPipeline } from "./discovery";
 import Editor from "./editor";
 import "./grants.css";
 
@@ -22,6 +23,7 @@ export default function Grants() {
   const access = useQuery({
     queryKey: ["grant-access", id],
     queryFn: () => adminApi.grantAccess(),
+    refetchInterval: 30000,
     retry: false,
     enabled: !!id,
   });
@@ -33,10 +35,8 @@ export default function Grants() {
   });
   const [view, setView] = useState("Pipeline"),
     [filter, setFilter] = useState("All"),
-    [search, setSearch] = useState(""),
-    [keyword, setKeyword] = useState("digital health");
-  const [hits, setHits] = useState<Lead[]>(),
-    [batch, setBatch] = useState<{ pkg: unknown; leads: Held[] }>(),
+    [search, setSearch] = useState("");
+  const [batch, setBatch] = useState<{ pkg: unknown; leads: Held[] }>(),
     [ids, setIds] = useState<string[]>([]);
   const [data, setData] = useState<Data>(empty()),
     [saved, setSaved] = useState<RecordView>(),
@@ -80,6 +80,7 @@ export default function Grants() {
     const url = new URL(location.href),
       box = url.searchParams.get("mailbox"),
       msg = url.searchParams.get("message");
+    if (url.searchParams.get("view") === "discover") setView("Discover");
     if (!box || !msg) return;
     let active = true;
     adminApi
@@ -285,64 +286,13 @@ export default function Grants() {
               ))}
             </div>
           )}
+          <Backup
+            status={admin.backup}
+            download={() => run(downloadPipeline)}
+          />
         </>
       )}
-      {view === "Discover" && (
-        <section>
-          <h2>Search Grants.gov</h2>
-          <p>
-            Posted and forecasted calls. Check the official notice for Kenyan
-            eligibility, deadlines and required partners.
-          </p>
-          <form
-            className="tools"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run(async () => {
-                setHits(await adminApi.grants<Lead[]>("search", { keyword }));
-              });
-            }}
-          >
-            <label>
-              Keywords
-              <input
-                required
-                minLength={2}
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-              />
-            </label>
-            <button disabled={busy} className="primary">
-              <Search />
-              Search
-            </button>
-          </form>
-          <div className="actions">
-            {["oral health", "artificial intelligence", "global health"].map(
-              (x) => (
-                <button key={x} onClick={() => setKeyword(x)}>
-                  {x}
-                </button>
-              ),
-            )}
-          </div>
-          {hits?.length === 0 && <p>No calls found. Try a broader keyword.</p>}
-          {hits?.map((h) => (
-            <article key={h.source}>
-              <h3>{h.title}</h3>
-              <p>
-                {h.funder} · {h.status} {h.closes}
-              </p>
-              <div className="actions">
-                <a target="_blank" rel="noreferrer" href={h.source}>
-                  Official notice
-                </a>
-                <button onClick={() => create(h)}>Prepare draft</button>
-              </div>
-            </article>
-          ))}
-        </section>
-      )}
+      {view === "Discover" && <Discovery create={create} />}
       {view === "Research intake" && (
         <section>
           <h2>Preview a C2A research package</h2>

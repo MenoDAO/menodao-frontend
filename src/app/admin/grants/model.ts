@@ -1,4 +1,10 @@
 export type Lead = {
+  id?: string;
+  number?: string;
+  opens?: string;
+  summary?: string;
+  amount?: string;
+  reasons?: string[];
   title: string;
   funder: string;
   source: string;
@@ -43,8 +49,8 @@ export function empty(lead?: Lead): Data {
     applicant: "DR. PAPI FOUNDATION",
     deadline: "",
     rolling: false,
-    amount: "",
-    brief: "",
+    amount: lead?.amount ? "Ceiling " + lead.amount : "",
+    brief: lead?.summary || "",
     criteria: [],
     fit: [0, 0, 0, 0, 0, 0, 0, 0],
     rationale: "",
