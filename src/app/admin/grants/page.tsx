@@ -159,9 +159,14 @@ export default function Grants() {
             Pipeline
           </button>
         ) : (
-          <button className="primary" onClick={() => create()}>
-            <Plus />
-            New opportunity
+          <button
+            className="primary compactAction"
+            aria-label="New opportunity"
+            title="New opportunity"
+            onClick={() => create()}
+          >
+            <Plus aria-hidden />
+            <span>New opportunity</span>
           </button>
         )}
       </header>

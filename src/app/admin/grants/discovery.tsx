@@ -353,7 +353,7 @@ export default function Discovery({ create }: { create: (x: Lead) => void }) {
           if (input.trim().length >= 2) run(input.trim());
         }}
       >
-        <Search />
+        <Search className="searchHint" aria-hidden />
         <input
           type="search"
           aria-label="Search Grants.gov"
@@ -364,10 +364,12 @@ export default function Discovery({ create }: { create: (x: Lead) => void }) {
           onChange={(e) => set(e.target.value)}
         />
         <button
-          className="primary"
+          className="primary compactAction"
+          aria-label="Search"
+          title="Search"
           disabled={input.trim().length < 2 || state.isFetching}
         >
-          Search
+          <Search aria-hidden /> <span>Search</span>
         </button>
       </form>
       <div className="topics">

@@ -635,7 +635,7 @@ export default function Editor({
               </button>
               {admin.ai ? (
                 <button className="primary" onClick={draft}>
-                  Draft all answers and cover letter
+                  Draft answers and letter
                 </button>
               ) : (
                 <small>

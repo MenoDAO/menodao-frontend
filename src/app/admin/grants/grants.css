@@ -1,4 +1,5 @@
 .grants {
+  container: grant-workspace / inline-size;
   max-width: 68rem;
   margin: auto;
   color: #e6edf5;
@@ -63,6 +64,18 @@
   background: #26374c;
   color: #f5f9fe;
   justify-content: center;
+}
+.grants button:not(.pick):not(.records button),
+.grants a {
+  flex-wrap: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.grants button svg,
+.grants a svg {
+  flex: none;
 }
 .grants button:hover,
 .grants a:hover {
@@ -698,5 +711,37 @@
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+.funding form .compactAction svg {
+  display: none;
+}
+@container grant-workspace (max-width: 23rem) {
+  .grants header .compactAction,
+  .grants .funding form .compactAction {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    gap: 0;
+  }
+  .grants .compactAction span,
+  .funding form .searchHint {
+    display: none;
+  }
+  .funding form .compactAction svg {
+    display: block;
+  }
+  .grants .topics button,
+  .grants nav button,
+  .grants .noticeActions button,
+  .grants .noticeActions a {
+    font-size: 0.875rem;
+  }
+  .grants .noticeActions > * {
+    flex: 1 0 auto;
+  }
+  .grants .options {
+    flex-wrap: wrap;
   }
 }
