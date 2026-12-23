@@ -5,7 +5,7 @@ import { useAdminStore } from "@/lib/admin-store";
 import { type Data, type RecordView, type Draft, pretty, eat } from "./model";
 
 type Props = {
-  admin: { reviewer: boolean; ai: boolean };
+  admin: { configured: boolean; reviewer: boolean; ai: boolean };
   mail: string;
   saved?: RecordView;
   data: Data;
@@ -49,7 +49,7 @@ export default function Editor({
     enabled: !!user,
   });
   const aliases = (boxes.data || [])
-    .filter((b) => b.canSend)
+    .filter((b) => b.canSend || !admin.configured)
     .flatMap((b) =>
       b.aliases
         .filter((a) => a.address.endsWith("@drpapifoundation.org"))
@@ -777,10 +777,10 @@ export default function Editor({
                   </label>
                 )}
                 <div className="actions">
-                  {phase === "DRAFT" &&
+                  {admin.configured && phase === "DRAFT" &&
                     !saved.gaps.length &&
                     act("REVIEW", "Request approval", true)}
-                  {phase === "DRAFT" && act("WITHDRAWN", "Withdraw")}
+                  {admin.configured && phase === "DRAFT" && act("WITHDRAWN", "Withdraw")}
                   {admin.reviewer &&
                     phase === "REVIEW" &&
                     !saved.gaps.length &&
