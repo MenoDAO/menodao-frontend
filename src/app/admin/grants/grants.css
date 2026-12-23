@@ -1,0 +1,242 @@
+.grants {
+  max-width: 68rem;
+  margin: auto;
+  color: #e6edf5;
+  font-size: 0.938rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  padding: 12px 0 64px;
+}
+.grants header,
+.grants .actions,
+.grants .tools,
+.grants nav,
+.grants button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.grants header,
+.grants .tools {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.grants header p {
+  margin: 0;
+  color: #6ee7bd;
+  font-weight: 600;
+}
+.grants h1 {
+  font-size: clamp(1.8rem, 4vw, 2.45rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.grants h2 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.grants h3,
+.grants strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.grants small,
+.grants p {
+  display: block;
+  color: #b9c7d8;
+  margin: 6px 0 14px;
+}
+.grants small {
+  font-size: 0.87rem;
+  margin: 3px 0;
+}
+.grants button,
+.grants a {
+  cursor: pointer;
+  border-radius: 8px;
+  min-height: 42px;
+  padding: 9px 15px;
+  font-size: 0.9rem;
+  font-weight: 550;
+  background: #26374c;
+  color: #f5f9fe;
+  justify-content: center;
+}
+.grants button:hover,
+.grants a:hover {
+  background: #324860;
+}
+.grants button.primary {
+  background: #6ee7bd;
+  color: #092e27;
+}
+.grants button.primary:hover {
+  background: #a4f1d8;
+}
+.grants button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.grants svg {
+  width: 18px;
+  height: 18px;
+}
+.grants nav {
+  margin: 0 0 22px;
+  border-bottom: 1px solid #3c4a60;
+  gap: 6px;
+}
+.grants nav button {
+  background: transparent;
+  color: #cbd5e1;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.grants nav button[aria-pressed="true"] {
+  color: #6ee7bd;
+  border-color: currentColor;
+}
+.grants section {
+  padding: clamp(16px, 3vw, 32px);
+  background: #192536;
+  border: 1px solid #334358;
+  border-radius: 14px;
+  margin: 0 0 20px;
+}
+.grants article {
+  margin-block: 18px;
+  padding-block: 16px;
+  border-top: 1px solid #415069;
+}
+.grants article + h2,
+.grants button + h2,
+.grants .contacts {
+  margin-top: 32px;
+}
+.grants label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  min-width: 0;
+  margin-block: 12px;
+}
+.grants input,
+.grants textarea,
+.grants select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  background: #0e1929;
+  border: 1px solid #61748b;
+  border-radius: 7px;
+  padding: 10px 12px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color-scheme: dark;
+  min-width: 0;
+}
+.grants textarea {
+  resize: vertical;
+}
+.grants .check {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+}
+.grants input[type="checkbox"] {
+  accent-color: #6ee7bd;
+  min-height: 0;
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.grants .tools {
+  align-items: end;
+}
+.grants .tools label {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+.grants .tools label:first-child {
+  flex-grow: 2;
+}
+.grants fieldset {
+  min-width: 0;
+}
+.grants fieldset:disabled button {
+  display: none;
+}
+.grants .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+.grants .records button {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 20px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 20px;
+  border-radius: 0;
+  border-bottom: 1px solid #415069;
+  background: #192536;
+}
+.grants .records button:hover {
+  background: #243449;
+}
+.grants .records span:nth-child(3) {
+  color: #87eacd;
+}
+.grants pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  background: #101b2c;
+  padding: 20px;
+  margin-block: 16px;
+  border-radius: 8px;
+}
+.grants .warning {
+  color: #ffda9a;
+  border-left: 3px solid #f5ba57;
+  padding: 10px 14px;
+  margin-block: 12px;
+  background: #342c25;
+}
+.grants summary {
+  cursor: pointer;
+  color: #87eacd;
+}
+.grants :focus-visible {
+  outline: 2px solid #78e6c6;
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .grants .pair,
+  .grants .records button {
+    grid-template-columns: 1fr;
+  }
+  .grants .records svg {
+    display: none;
+  }
+  .grants nav button {
+    padding-inline: 7px;
+  }
+  .grants header {
+    gap: 18px;
+  }
+  .grants .actions > * {
+    flex: 1 1 auto;
+  }
+  .grants .tools {
+    align-items: stretch;
+  }
+}

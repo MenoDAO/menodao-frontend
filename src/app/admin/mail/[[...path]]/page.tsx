@@ -28,6 +28,7 @@ export default function AdminMailPage() {
   const client = useQueryClient();
   const key = ["admin-mail", admin?.id];
   const mailboxes = useQuery({ queryKey: [...key, "mailboxes"], queryFn: () => adminApi.listMailboxes(), retry: false });
+  const grants = useQuery({queryKey:["grant-access",admin?.id],queryFn:()=>adminApi.grantAccess(),retry:false,enabled:Boolean(admin?.id)});
   const requestedMailbox = path[0];
   const mailbox = requestedMailbox ? mailboxes.data?.find(({ id }) => id === requestedMailbox) : mailboxes.data?.[0];
   const selectedId = path[1] === "messages" ? path[2] : undefined;
@@ -176,6 +177,8 @@ export default function AdminMailPage() {
                       {file.scan === "CLEAN" ? <button className={control} onClick={() => void download(file)} aria-label={`Download ${file.name}`}><FileDown className="size-4" /></button> : <span>Blocked</span>}
                     </li>)}
                   </ul>}
+                  {grants.data?.allowed && message.folder === "INBOX" && message.verdict === "CLEAN" && message.direction === "INBOUND" &&
+                    <Link className={control} href={`/admin/grants?mailbox=${encodeURIComponent(mailbox.id)}&message=${encodeURIComponent(message.id)}`}>Start grant draft</Link>}
                   {message.folder === "SPAM" ? <button className={control} disabled={release.isPending} onClick={() => release.mutate()}>Move to Inbox</button> :
                     mailbox.canSend && message.direction === "INBOUND" && message.sender &&
                     <button className={action} onClick={() => setComposing("reply")}><Reply className="size-4" /> Reply</button>}

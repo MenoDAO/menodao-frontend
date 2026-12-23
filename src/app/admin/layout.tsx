@@ -25,6 +25,7 @@ import {
   ClipboardList,
   ClipboardCheck,
   BookOpen,
+  FileCheck2,
   MessageCircle,
   MessagesSquare,
   Mic,
@@ -79,6 +80,7 @@ const navGroups = [
   {
     label: "Administration",
     items: [
+      { href: "/admin/grants", label: "Grant Engine", icon: FileCheck2 },
       { href: "/admin/foundation", label: "Foundation site", icon: BookOpen },
       { href: "/admin/audit", label: "Operations log", icon: ClipboardList, superAdminOnly: true },
       { href: "/admin/admins", label: "Admin users", icon: Shield, superAdminOnly: true },
@@ -107,6 +109,12 @@ export default function AdminLayout({
     if (useAdminStore.persist.hasHydrated()) setAuthRestored(true);
     return unsubscribe;
   }, []);
+  const grants = useQuery({
+    queryKey: ["grant-access", admin?.id],
+    queryFn: () => adminApi.grantAccess(),
+    enabled: authRestored && isAuthenticated && Boolean(admin?.id),
+    staleTime: 30000, retry: false,
+  });
   const mailboxes = useQuery({
     queryKey: ["admin-mail", admin?.id, "mailboxes"],
     queryFn: () => adminApi.listMailboxes(),
@@ -205,6 +213,7 @@ export default function AdminLayout({
                   <ul id={groupId} hidden={!expanded}>
                     {items.map((item) => {
                       const { href, icon: Icon } = item;
+                      if (href === "/admin/grants" && !grants.data?.allowed) return null;
                       if (href === "/admin/mail" && !mailboxes.data?.length) return null;
                       if ("superAdminOnly" in item && item.superAdminOnly && admin?.role !== "SUPER_ADMIN") return null;
                       const active = isActiveRoute(href);

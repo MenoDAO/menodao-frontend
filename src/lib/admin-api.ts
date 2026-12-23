@@ -71,6 +71,14 @@ class AdminApiClient {
     }
   }
 
+  grantAccess() {
+    return this.request<{allowed:boolean; founder:boolean; reviewer:boolean; configured:boolean; ai:boolean}>("/admin/grants/access", {cache:"no-store"});
+  }
+
+  grants<T>(op:string, input:Record<string,unknown>={}) {
+    return this.request<T>("/admin/grants", {method:"POST",cache:"no-store",body:JSON.stringify({...input,op})});
+  }
+
   listMailboxes() {
     return this.request<AdminMailbox[]>("/admin/mail/mailboxes", { cache: "no-store" });
   }
@@ -161,7 +169,7 @@ class AdminApiClient {
     // Always read fresh token from store
     const token = this.getToken();
 
-    const isMail = endpoint.startsWith("/admin/mail");
+    const isMail = endpoint.startsWith("/admin/mail") || endpoint.startsWith("/admin/grants");
 
     // Log authentication state before request
     if (!isMail) console.log(`[AdminAPI] Request to ${endpoint}`, {
