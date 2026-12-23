@@ -1,4 +1,5 @@
 export type Lead = {
+  image?: string;
   id?: string;
   number?: string;
   opens?: string;

@@ -141,8 +141,8 @@ export default function Grants() {
     <div className="grants">
       <header>
         <div>
-          <p>Dr. Papi Foundation</p>
           <h1>Grant Engine</h1>
+          <p>Dr. Papi Foundation</p>
         </div>
         {view === "Application" ? (
           <button
@@ -165,7 +165,7 @@ export default function Grants() {
           </button>
         )}
       </header>
-      {!admin.configured && (
+      {!admin.configured && view !== "Discover" && (
         <p className="warning">
           Founder account pending. Approvals and sending are disabled.
         </p>
