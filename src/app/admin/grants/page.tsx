@@ -14,6 +14,8 @@ import {
   type Lead,
 } from "./model";
 import Discovery, { Backup, downloadPipeline } from "./discovery";
+import Brief from "./brief";
+import { initialControls, Reconcile } from "./controls";
 import Editor from "./editor";
 import "./grants.css";
 
@@ -62,9 +64,16 @@ export default function Grants() {
     setError("");
     document.querySelector("main")?.scrollTo(0, 0);
   }
-  function create(lead?: Lead) {
+  function create(lead?: Lead, track = "GRANT") {
+    if (!admin?.preparer) return;
     setSaved(undefined);
-    setData(empty(lead));
+    setData({
+      ...empty(lead),
+      controls: { ...initialControls, track },
+      ...(admin?.agent
+        ? { channel: "PORTAL", portal: lead?.source || "" }
+        : {}),
+    });
     setDirty(false);
     show("Application");
   }
@@ -81,7 +90,7 @@ export default function Grants() {
       box = url.searchParams.get("mailbox"),
       msg = url.searchParams.get("message");
     if (url.searchParams.get("view") === "discover") setView("Discover");
-    if (!box || !msg) return;
+    if (!admin.preparer || admin.agent || !box || !msg) return;
     let active = true;
     adminApi
       .mailMessage(box, msg)
@@ -105,7 +114,7 @@ export default function Grants() {
     return () => {
       active = false;
     };
-  }, [admin?.allowed]);
+  }, [admin?.allowed, admin?.preparer, admin?.agent]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -159,15 +168,17 @@ export default function Grants() {
             Pipeline
           </button>
         ) : (
-          <button
-            className="primary compactAction"
-            aria-label="New opportunity"
-            title="New opportunity"
-            onClick={() => create()}
-          >
-            <Plus aria-hidden />
-            <span>New opportunity</span>
-          </button>
+          admin.preparer && (
+            <button
+              className="primary compactAction"
+              aria-label="New opportunity"
+              title="New opportunity"
+              onClick={() => create()}
+            >
+              <Plus aria-hidden />
+              <span>New opportunity</span>
+            </button>
+          )
         )}
       </header>
       {!admin.configured && view !== "Discover" && (
@@ -178,10 +189,11 @@ export default function Grants() {
       {view !== "Application" && (
         <nav>
           {[
+            ...(admin.agent ? [] : ["Founder brief"]),
             "Pipeline",
             "Discover",
-            "Research intake",
-            ...(admin.founder ? ["Team"] : []),
+            ...(admin.preparer && !admin.agent ? ["Research intake"] : []),
+            ...(admin.founder ? ["Team", "Reconcile"] : []),
           ].map((x) => (
             <button
               key={x}
@@ -200,6 +212,13 @@ export default function Grants() {
         </div>
       )}
       {busy && <p role="status">Working…</p>}
+      {view === "Founder brief" && !admin.agent && (
+        <Brief
+          rows={pipeline.data}
+          open={(id) => run(() => open(id))}
+          create={admin.preparer ? create : undefined}
+        />
+      )}
       {view === "Pipeline" && (
         <>
           <div className="tools">
@@ -270,8 +289,13 @@ export default function Grants() {
                 >
                   <span>
                     <strong>{r.title}</strong>
+                    {["DRAFT", "REVIEW", "APPROVED"].includes(r.phase) &&
+                      !!r.hold?.length && (
+                        <small className="holdReason">HOLD · {r.hold[0]}</small>
+                      )}
                     <small>
-                      {r.funder} · {r.initiative} {r.amount}
+                      {r.funder} · {r.initiative} {r.amount} · {r.track}{" "}
+                      {r.externalId}
                     </small>
                   </span>
                   <span>
@@ -284,6 +308,7 @@ export default function Grants() {
                   </span>
                   <span>
                     {pretty(r.phase)}
+                    {r.nextGate && <small>Next · {r.nextGate}</small>}
                     <small>{r.delivery}</small>
                   </span>
                   <ChevronRight />
@@ -291,13 +316,17 @@ export default function Grants() {
               ))}
             </div>
           )}
-          <Backup
-            status={admin.backup}
-            download={() => run(downloadPipeline)}
-          />
+          {!admin.agent && (
+            <Backup
+              status={admin.backup}
+              download={() => run(downloadPipeline)}
+            />
+          )}
         </>
       )}
-      {view === "Discover" && <Discovery create={create} />}
+      {view === "Discover" && (
+        <Discovery create={admin.preparer ? create : undefined} />
+      )}
       {view === "Research intake" && (
         <section>
           <h2>Preview a C2A research package</h2>
@@ -377,6 +406,9 @@ export default function Grants() {
           )}
         </section>
       )}
+      {view === "Reconcile" && admin.founder && (
+        <Reconcile done={() => void pipeline.refetch()} />
+      )}
       {view === "Team" && admin.founder && <Team />}
       {view === "Application" && (
         <Editor
@@ -445,9 +477,9 @@ function Team() {
     <section>
       <h2>Foundation grant team</h2>
       <p>
-        Editors prepare drafts. Reviewers may also approve other people’s work.
-        Email sending requires separate mailbox permission. Confirm the full
-        account ID before granting access.
+        Editors prepare drafts. Reviewers record independent decisions. Only
+        senders can submit approved work. Email sending requires separate
+        mailbox permission. Confirm the full account ID before granting access.
       </p>
       {team.isPending && <p>Loading accounts…</p>}
       {(team.isError || error) && (
@@ -475,6 +507,12 @@ function Team() {
               </option>
               <option disabled={!u.active} value="REVIEWER">
                 Delegated reviewer
+              </option>
+              <option disabled={!u.active} value="SENDER">
+                Authorized sender
+              </option>
+              <option disabled={!u.active} value="AGENT">
+                Restricted drafting agent
               </option>
             </select>
           </label>

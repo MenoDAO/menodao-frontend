@@ -70,7 +70,7 @@ function Preview({
   d?: Info;
   failed: boolean;
   retry: () => void;
-  create: (l: Lead) => void;
+  create?: (l: Lead) => void;
 }) {
   const [tab, select] = useState("Overview");
   const restricted = d?.geography.includes("restrictions");
@@ -152,19 +152,21 @@ function Preview({
         <a href={lead.source} target="_blank" rel="noopener noreferrer">
           Official notice <ArrowUpRight />
         </a>
-        <button
-          className="primary"
-          onClick={() =>
-            create({
-              ...lead,
-              summary: d?.summary,
-              amount: d?.amount || lead.amount,
-            })
-          }
-        >
-          <Plus />
-          Prepare draft
-        </button>
+        {create && (
+          <button
+            className="primary"
+            onClick={() =>
+              create({
+                ...lead,
+                summary: d?.summary,
+                amount: d?.amount || lead.amount,
+              })
+            }
+          >
+            <Plus />
+            Prepare draft
+          </button>
+        )}
       </div>
     </div>
   );
@@ -174,7 +176,7 @@ function Reader({
   create,
 }: {
   leads: Lead[];
-  create: (x: Lead) => void;
+  create?: (x: Lead) => void;
 }) {
   const [page, move] = useState(0),
     [chosen, choose] = useState<number | null>(null);
@@ -257,7 +259,7 @@ function Reader({
                 <span className="facts">
                   <span className={l.status === "forecasted" ? "forecast" : ""}>
                     {l.reasons?.length
-                      ? "Priority"
+                      ? "Research signal"
                       : titleCase(l.status || "posted")}
                   </span>
                   <span>
@@ -300,23 +302,12 @@ function Reader({
     </div>
   );
 }
-export default function Discovery({ create }: { create: (x: Lead) => void }) {
-  const initial =
-    typeof window !== "undefined" &&
-    new URLSearchParams(location.search).get("view") === "discover"
-      ? ""
-      : "oral health";
+export default function Discovery({ create }: { create?: (x: Lead) => void }) {
+  const initial = "oral health";
   const [input, set] = useState(initial),
     [query, search] = useState(initial),
     [status, filter] = useState("All calls"),
     [order, sort] = useState("Relevance");
-  const fresh = useQuery({
-    queryKey: ["grant-fresh"],
-    queryFn: () =>
-      adminApi.grants<{ day: string; leads: Lead[] } | null>("fresh"),
-    retry: false,
-    enabled: !query,
-  });
   const results = useQuery({
     queryKey: ["grant-notices", query],
     queryFn: () => adminApi.grants<Lead[]>("search", { keyword: query }),
@@ -324,8 +315,8 @@ export default function Discovery({ create }: { create: (x: Lead) => void }) {
     retry: false,
     staleTime: 300000,
   });
-  const state = query ? results : fresh;
-  const leads = (query ? results.data || [] : fresh.data?.leads || []).filter(
+  const state = results;
+  const leads = (results.data || []).filter(
     (l) => status === "All calls" || l.status === status.toLowerCase(),
   );
   if (order === "Closing soon")
@@ -374,14 +365,13 @@ export default function Discovery({ create }: { create: (x: Lead) => void }) {
       </form>
       <div className="topics">
         {[
-          "",
           "oral health",
           "digital health",
           "artificial intelligence",
           "global health",
         ].map((x) => (
           <button key={x} aria-pressed={query === x} onClick={() => run(x)}>
-            {x ? titleCase(x) : "Priority matches"}
+            {titleCase(x)}
           </button>
         ))}
       </div>
@@ -391,9 +381,7 @@ export default function Discovery({ create }: { create: (x: Lead) => void }) {
             ? "Searching…"
             : state.isError
               ? "Search unavailable"
-              : query
-                ? "Opportunities"
-                : "Priority matches"}{" "}
+              : "Research results"}{" "}
           {!state.isLoading && !state.isError && <span>{leads.length}</span>}
         </h2>
         <div className="options">
@@ -422,12 +410,6 @@ export default function Discovery({ create }: { create: (x: Lead) => void }) {
         <button onClick={() => state.refetch()}>Retry search</button>
       ) : state.isLoading ? (
         <progress aria-label="Loading opportunities" />
-      ) : !query && !fresh.data?.leads.length ? (
-        <p>
-          No priority matches{" "}
-          {fresh.data ? "on " + date(fresh.data.day) : "yet"}. Select a topic to
-          explore other calls.
-        </p>
       ) : (
         <Reader
           key={JSON.stringify([query, status, order])}

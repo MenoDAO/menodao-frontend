@@ -1,3 +1,4 @@
+import { Verification } from "./controls";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { adminApi } from "@/lib/admin-api";
@@ -5,7 +6,16 @@ import { useAdminStore } from "@/lib/admin-store";
 import { type Data, type RecordView, type Draft, pretty, eat } from "./model";
 
 type Props = {
-  admin: { configured: boolean; reviewer: boolean; ai: boolean };
+  admin: {
+    preparer: boolean;
+    editor: boolean;
+    agent: boolean;
+    sender: boolean;
+    sendEnabled: boolean;
+    configured: boolean;
+    reviewer: boolean;
+    ai: boolean;
+  };
   mail: string;
   saved?: RecordView;
   data: Data;
@@ -31,14 +41,25 @@ export default function Editor({
   busy,
   reload,
 }: Props) {
+  const [reference, setReference] = useState(""),
+    [clear, setClear] = useState(false);
   const [note, setNote] = useState(""),
     [ai, setAi] = useState<Draft>(),
-    [tab, setTab] = useState(0);
+    [tab, setTab] = useState(
+      saved && (saved.phase !== "DRAFT" || saved.events[0]?.action === "RETURN")
+        ? 6
+        : 0,
+    );
   const user = useAdminStore((s) => s.admin?.id);
   const [bulk, setBulk] = useState("");
   const library = useQuery({
-    queryKey: ["grant-evidence", user],
-    queryFn: () => adminApi.grants<Data["evidence"]>("evidence"),
+    queryKey: ["grant-evidence", user, d.initiative, d.applicant, d.source],
+    queryFn: () =>
+      adminApi.grants<Data["evidence"]>("evidence", {
+        initiative: d.initiative,
+        applicant: d.applicant,
+        source: d.source,
+      }),
     enabled: tab === 2 && !!user && (!saved || saved.phase === "DRAFT"),
     retry: false,
   });
@@ -46,20 +67,40 @@ export default function Editor({
     queryKey: ["admin-mail", user, "mailboxes"],
     queryFn: () => adminApi.listMailboxes(),
     retry: false,
-    enabled: !!user,
+    enabled: !!user && !admin.agent,
   });
   const aliases = (boxes.data || [])
-    .filter((b) => b.canSend || !admin.configured)
+    .filter((b) => b.canSend || admin.preparer)
     .flatMap((b) =>
       b.aliases
         .filter((a) => a.address.endsWith("@drpapifoundation.org"))
         .map((a) => ({ ...a, box: b.id })),
     );
   const phase = saved?.phase || "DRAFT",
-    locked = phase !== "DRAFT",
+    locked = phase !== "DRAFT" || !admin.preparer,
     current = !!saved && !dirty;
   const patch = (p: Partial<Data>) => {
-    change({ ...d, checks: false, ...p });
+    const invalidate = [
+      "applicant",
+      "initiative",
+      "source",
+      "rules",
+      "deadline",
+      "rolling",
+    ].some((k) => k in p);
+    change({
+      ...d,
+      checks: false,
+      ...p,
+      ...(invalidate
+        ? {
+            controls: d.controls
+              ? { ...d.controls, checked: "", open: false }
+              : undefined,
+            criteria: d.criteria.map((c) => ({ ...c, checked: "" })),
+          }
+        : {}),
+    });
   };
   const update = (k: keyof Data, v: string) => patch({ [k]: v });
   const field = (k: keyof Data, label: string, lines = 0) => (
@@ -99,6 +140,10 @@ export default function Editor({
         disabled={
           busy ||
           !current ||
+          (action === "APPROVE" &&
+            (!note.trim() ||
+              reference.trim().length < 3 ||
+              (saved?.nextGate === "Red Team" && !clear))) ||
           (send &&
             !aliases.some((a) => a.id === d.alias && a.address === d.from))
         }
@@ -118,12 +163,20 @@ export default function Editor({
               return;
             if (
               action === "APPROVE" &&
-              !confirm(
-                "Authorize this exact application and destination for submission?",
-              )
+              !confirm("Approve " + saved.nextGate + " for this revision?")
             )
               return;
-            await adminApi.grants("act", { ...rev, action, note });
+            await adminApi.grants("act", {
+              ...rev,
+              action,
+              note,
+              gate: saved.nextGate,
+              evidenceRef: reference,
+              noCritical: clear,
+            });
+            setReference("");
+            setNote("");
+            setClear(false);
             await reload(saved.id);
           })
         }
@@ -158,6 +211,7 @@ export default function Editor({
     "Eligibility & fit",
     "Evidence",
     "Responses",
+    "Budget & risks",
     "Submission",
     "Review & history",
   ];
@@ -281,6 +335,10 @@ export default function Editor({
         {tab === 1 && (
           <section>
             <h2>Mandatory eligibility</h2>
+            <Verification
+              value={d.controls}
+              change={(controls) => patch({ controls })}
+            />
             <p>
               Check every requirement against the official call. A fit score
               cannot override a failed or unknown rule.
@@ -296,6 +354,7 @@ export default function Editor({
                         patch({
                           criteria: replace(d.criteria, i, {
                             rule: e.target.value,
+                            checked: "",
                           }),
                         })
                       }
@@ -309,6 +368,7 @@ export default function Editor({
                         patch({
                           criteria: replace(d.criteria, i, {
                             result: e.target.value,
+                            checked: "",
                           }),
                         })
                       }
@@ -320,18 +380,62 @@ export default function Editor({
                   </label>
                 </div>
                 <label>
-                  Rule excerpt and applicant evidence
+                  Rule excerpt
                   <textarea
                     value={c.basis}
                     onChange={(e) =>
                       patch({
                         criteria: replace(d.criteria, i, {
                           basis: e.target.value,
+                          checked: "",
                         }),
                       })
                     }
                   />
                 </label>
+                <label>
+                  Official rule URL
+                  <input
+                    type="url"
+                    value={c.source || ""}
+                    onChange={(e) =>
+                      patch({
+                        criteria: replace(d.criteria, i, {
+                          source: e.target.value,
+                          checked: "",
+                        }),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Evidence for {d.applicant}
+                  <textarea
+                    value={c.proof || ""}
+                    onChange={(e) =>
+                      patch({
+                        criteria: replace(d.criteria, i, {
+                          proof: e.target.value,
+                          checked: "",
+                        }),
+                      })
+                    }
+                  />
+                </label>
+                <button
+                  onClick={() =>
+                    patch({
+                      criteria: replace(d.criteria, i, {
+                        checked: new Date().toISOString(),
+                      }),
+                    })
+                  }
+                >
+                  Record verification
+                </button>
+                <small>
+                  {c.checked ? eat(c.checked) + " EAT" : "Pending verification"}
+                </small>
                 <button
                   onClick={() =>
                     patch({ criteria: d.criteria.filter((_, n) => i !== n) })
@@ -407,13 +511,13 @@ export default function Editor({
             </p>
             {!locked && (
               <details>
-                <summary>Reuse evidence from reviewed applications</summary>
+                <summary>Approved claim register</summary>
                 <p>
                   Recheck that the wording still applies to this applicant and
                   project.
                 </p>
                 {library.isError ? (
-                  <p>Cannot load previous evidence.</p>
+                  <p>Cannot load the claim register.</p>
                 ) : library.isPending ? (
                   <p>Loading…</p>
                 ) : !library.data.length ? (
@@ -422,6 +526,10 @@ export default function Editor({
                   library.data.map((fact, i) => (
                     <article key={i}>
                       <p>{fact.claim}</p>
+                      <small>
+                        {fact.code} · v{fact.revision} · {fact.reviewer}
+                      </small>
+                      <p>{fact.passage}</p>
                       <small>
                         {fact.url} · Review by {fact.expires}
                       </small>
@@ -578,6 +686,16 @@ export default function Editor({
                     />
                   </label>
                   <label>
+                    Character limit · {Array.from(q.answer).length} used
+                    <input
+                      type="number"
+                      min={0}
+                      max={50000}
+                      value={q.chars || 0}
+                      onChange={(e) => edit({ chars: Number(e.target.value) })}
+                    />
+                  </label>
+                  <label>
                     Answer · {words(q.answer)} words
                     <textarea
                       rows={6}
@@ -646,6 +764,13 @@ export default function Editor({
           </section>
         )}
         {tab === 4 && (
+          <Verification
+            budget
+            value={d.controls}
+            change={(controls) => patch({ controls })}
+          />
+        )}
+        {tab === 5 && (
           <section>
             <h2>Submission channel</h2>
             <label>
@@ -715,14 +840,14 @@ export default function Editor({
           </section>
         )}
       </fieldset>
-      {tab !== 5 && (
+      {tab !== 6 && (
         <div className="actions">
           <button onClick={() => setTab(tab + 1)}>
             Next · {sections[tab + 1]} <span aria-hidden>→</span>
           </button>
         </div>
       )}
-      {tab === 5 && (
+      {tab === 6 && (
         <section>
           <h2>Review application</h2>
           {!current ? (
@@ -776,26 +901,57 @@ export default function Editor({
                     />
                   </label>
                 )}
+                {phase === "REVIEW" && admin.reviewer && (
+                  <>
+                    <h3>Next decision · {saved.nextGate}</h3>
+                    <label>
+                      Evidence reference for this decision
+                      <input
+                        value={reference}
+                        onChange={(e) => setReference(e.target.value)}
+                      />
+                    </label>
+                    {saved.nextGate === "Red Team" && (
+                      <label className="check">
+                        <input
+                          type="checkbox"
+                          checked={clear}
+                          onChange={(e) => setClear(e.target.checked)}
+                        />
+                        I checked the rubric and found no unresolved critical
+                        issues.
+                      </label>
+                    )}
+                  </>
+                )}
                 <div className="actions">
-                  {admin.configured && phase === "DRAFT" &&
+                  {admin.configured &&
+                    admin.editor &&
+                    phase === "DRAFT" &&
                     !saved.gaps.length &&
                     act("REVIEW", "Request approval", true)}
-                  {admin.configured && phase === "DRAFT" && act("WITHDRAWN", "Withdraw")}
+                  {admin.configured &&
+                    admin.editor &&
+                    phase === "DRAFT" &&
+                    act("WITHDRAWN", "Withdraw")}
                   {admin.reviewer &&
                     phase === "REVIEW" &&
                     !saved.gaps.length &&
-                    act("APPROVE", "Approve exact submission", true)}
+                    act("APPROVE", "Approve " + saved.nextGate, true)}
                   {admin.reviewer &&
                     ["REVIEW", "APPROVED"].includes(phase) &&
                     act("RETURN", "Return for changes")}
-                  {phase === "APPROVED" &&
+                  {admin.sender &&
+                    admin.sendEnabled &&
+                    phase === "APPROVED" &&
                     d.channel === "EMAIL" &&
                     !saved.gaps.length &&
                     act("SEND", "Queue approved email", true)}
-                  {(phase === "QUEUED" ||
-                    (phase === "APPROVED" && d.channel === "PORTAL")) &&
+                  {admin.sender &&
+                    (phase === "QUEUED" ||
+                      (phase === "APPROVED" && d.channel === "PORTAL")) &&
                     act("RECEIPT", "Record submission receipt", true)}
-                  {phase === "SUBMITTED" && (
+                  {admin.reviewer && phase === "SUBMITTED" && (
                     <>
                       {act("AWARDED", "Record award", true)}
                       {act("DECLINED", "Record decline")}
@@ -807,11 +963,16 @@ export default function Editor({
                 {saved.events.map((e) => (
                   <article key={e.version}>
                     <strong>
-                      {pretty(e.action)} · {e.actor}
+                      {pretty(e.action)} {e.gate} · {e.actor} {e.decisionRole}
                     </strong>
                     <small>
                       Revision {e.version} · {eat(e.createdAt)} EAT
                     </small>
+                    {e.evidenceRef && (
+                      <small>
+                        Review v{e.reviewVersion} · {e.evidenceRef}
+                      </small>
+                    )}
                     {e.note && <p>{e.note}</p>}
                   </article>
                 ))}

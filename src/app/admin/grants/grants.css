@@ -745,3 +745,25 @@
     flex-wrap: wrap;
   }
 }
+.grantBrief section {
+  margin: 2rem 0;
+}
+.grantBrief article {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid #334155;
+}
+.grantBrief article div {
+  flex: 1 1 25rem;
+  min-width: 0;
+}
+.grantBrief article p {
+  color: #bbc9d9;
+  margin: 0.25rem 0;
+}
+.grantBrief article a {
+  color: #6ee7bd;
+}

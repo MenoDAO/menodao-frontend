@@ -13,6 +13,7 @@ export type Lead = {
   closes?: string;
 };
 export type Data = Lead & {
+  controls?: typeof import("./controls").initialControls;
   rules: string;
   initiative: string;
   applicant: string;
@@ -20,13 +21,29 @@ export type Data = Lead & {
   rolling: boolean;
   amount: string;
   brief: string;
-  criteria: { rule: string; result: string; basis: string }[];
+  criteria: {
+    rule: string;
+    result: string;
+    basis: string;
+    proof?: string;
+    checked?: string;
+    source?: string;
+  }[];
   fit: number[];
   rationale: string;
-  evidence: { claim: string; url: string; expires: string }[];
+  evidence: {
+    code?: string;
+    revision?: number;
+    passage?: string;
+    reviewer?: string;
+    claim: string;
+    url: string;
+    expires: string;
+  }[];
   questions: {
     prompt: string;
     limit: number;
+    chars?: number;
     answer: string;
     refs: number[];
   }[];
@@ -74,10 +91,15 @@ export type RecordView = {
   phase: string;
   dossier: Data;
   gaps: string[];
+  nextGate?: string;
   preview: string;
   research: unknown;
   events: {
     action: string;
+    gate?: string;
+    evidenceRef?: string;
+    reviewVersion?: number;
+    decisionRole?: string;
     createdAt: string;
     actor: string;
     note: string;
@@ -88,7 +110,16 @@ export type Row = Pick<RecordView, "id" | "version" | "phase"> &
   Pick<
     Data,
     "title" | "funder" | "deadline" | "rolling" | "initiative" | "amount"
-  > & { score: number; delivery?: string };
+  > & {
+    score: number;
+    delivery?: string;
+    hold?: string[];
+    externalId?: string;
+    nextGate?: string;
+    track?: string;
+    verified?: string;
+    qualified?: boolean;
+  };
 export type Draft = {
   subject: string;
   letter: string;
