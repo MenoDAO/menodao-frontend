@@ -767,3 +767,30 @@
 .grantBrief article a {
   color: #6ee7bd;
 }
+.grantSettings {
+  max-width: 50rem;
+}
+.grantSettings p {
+  margin: 0.65rem 0;
+  color: #c4d2e4;
+  max-width: 68ch;
+}
+.grantSettings a,
+.grantSettings .success {
+  color: #6ee7bd;
+}
+.grantSettings a svg {
+  display: inline;
+}
+.grantSettings .tools {
+  align-items: end;
+  margin: 1rem 0 0;
+  gap: 12px;
+}
+.grantSettings .tools label {
+  margin: 0;
+  flex: 1 1 19rem;
+}
+.grantSettings .tools button {
+  min-height: 44px;
+}

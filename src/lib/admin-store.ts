@@ -5,6 +5,7 @@ interface Admin {
   id: string;
   username: string;
   role: string;
+  grantOnly?: boolean;
 }
 
 interface AdminAuthState {

@@ -72,7 +72,7 @@ class AdminApiClient {
   }
 
   grantAccess() {
-    return this.request<{allowed:boolean; preparer:boolean;editor:boolean;sender:boolean;agent:boolean;sendEnabled:boolean; founder:boolean; reviewer:boolean; configured:boolean; ai:boolean; backup?:{connected:boolean;syncedAt?:string;pending:boolean;retrying:boolean}}>("/admin/grants/access", {cache:"no-store"});
+    return this.request<{allowed:boolean;manageSettings:boolean; preparer:boolean;editor:boolean;sender:boolean;agent:boolean;sendEnabled:boolean; founder:boolean; reviewer:boolean; configured:boolean; ai:boolean; backup?:{connected:boolean;syncedAt?:string;pending:boolean;retrying:boolean}}>("/admin/grants/access", {cache:"no-store"});
   }
 
   grants<T>(op:string, input:Record<string,unknown>={}) {
@@ -261,6 +261,14 @@ class AdminApiClient {
   }
 
   // Auth
+  requestGrantCode(phone:string,captchaToken?:string){
+    return this.request<{challenge:string}>("/admin/grant-login/request",{method:"POST",body:JSON.stringify({phone,captchaToken})})
+  }
+
+  verifyGrantCode(challenge:string,code:string,captchaToken?:string){
+    return this.request<{accessToken:string;admin:{id:string;username:string;role:string;grantOnly:true}}>("/admin/grant-login/verify",{method:"POST",body:JSON.stringify({challenge,code,captchaToken})})
+  }
+
   async login(username: string, password: string, captchaToken?: string) {
     return this.request<{
       accessToken: string;

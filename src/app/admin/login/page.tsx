@@ -18,7 +18,14 @@ function AdminLoginPageContent() {
   const searchParams = useSearchParams();
   // Where the guard found the user before it bounced them here.
   const callbackUrl = resolveAdminCallbackUrl(searchParams?.get("callbackUrl"));
-  const { login, isAuthenticated } = useAdminStore();
+  const { login, isAuthenticated, admin } = useAdminStore();
+  const [byPhone, setByPhone] = useState(
+    searchParams?.get("method") === "phone",
+  );
+  const [phone, setPhone] = useState(""),
+    [challenge, setChallenge] = useState(""),
+    [code, setCode] = useState(""),
+    [sending, setSending] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -35,9 +42,9 @@ function AdminLoginPageContent() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.replace(callbackUrl);
+      router.replace(admin?.grantOnly ? "/admin/grants" : callbackUrl);
     }
-  }, [isAuthenticated, callbackUrl, router]);
+  }, [isAuthenticated, callbackUrl, router, admin?.grantOnly]);
 
   useEffect(() => {
     const has = hasPasskeyOnThisDevice("admin");
@@ -91,9 +98,11 @@ function AdminLoginPageContent() {
             </div>
             <h1 className="text-2xl font-bold text-white">Admin Portal</h1>
             <p className="text-gray-400 mt-1">
-              {enrolled
-                ? "Use this device to sign in"
-                : "Sign in to access the dashboard"}
+              {byPhone
+                ? "Founder sign-in"
+                : enrolled
+                  ? "Use this device to sign in"
+                  : "Sign in to access the dashboard"}
             </p>
           </div>
 
@@ -103,122 +112,250 @@ function AdminLoginPageContent() {
             </div>
           )}
 
-          {enrolled && (
-            <PasskeyLoginButton
-              kind="admin"
-              autoStart={enrolled}
-              username={username}
-              getOptions={(name) => adminApi.webauthnLoginOptions(name)}
-              verify={(credential) => adminApi.webauthnLoginVerify(credential)}
-              onSuccess={onPasskeySuccess}
-              onError={(message) => {
-                setError(message);
-                setShowFallback(true);
+          {byPhone ? (
+            <form
+              className="space-y-5"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (sending) return;
+                setSending(true);
+                setError(null);
+                try {
+                  if (!challenge) {
+                    const result = await adminApi.requestGrantCode(
+                      phone.replace(/[ ()-]/g, ""),
+                      requireCaptchaToken(),
+                    );
+                    setChallenge(result.challenge);
+                  } else {
+                    const data = await adminApi.verifyGrantCode(
+                      challenge,
+                      code,
+                      requireCaptchaToken(),
+                    );
+                    adminApi.setToken(data.accessToken);
+                    login(data.admin, data.accessToken);
+                    router.replace("/admin/grants");
+                  }
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : "Sign-in failed");
+                } finally {
+                  setSending(false);
+                  clearCaptcha();
+                }
               }}
-            />
-          )}
-
-          {!showFallback && (
-            <button
-              type="button"
-              onClick={() => setShowFallback(true)}
-              className="mt-4 w-full text-sm text-gray-400 hover:text-gray-200"
             >
-              Use username and password instead
-            </button>
-          )}
-
-          {showFallback && (
-            <>
-              <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-gray-500">
-                <span className="h-px flex-1 bg-gray-700" />
-                or use password
-                <span className="h-px flex-1 bg-gray-700" />
-              </div>
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Username
-                  </label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+              {challenge ? (
+                <>
+                  <p className="text-gray-300 text-sm">
+                    If this number is linked, enter the SMS code within five
+                    minutes. Wait one minute before requesting another code.
+                  </p>
+                  <label className="block text-gray-200">
+                    Verification code
                     <input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      autoComplete="username webauthn"
-                      placeholder="Enter username"
-                      className="w-full pl-10 pr-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                      required
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                      maxLength={6}
+                      pattern="[0-9]{6}"
+                      value={code}
+                      onChange={(e) =>
+                        setCode(e.target.value.replace(/\D/g, ""))
+                      }
+                      className="mt-2 w-full rounded-lg bg-gray-700 px-4 py-3 text-white tracking-widest"
                     />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Password
                   </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter password"
-                      className="w-full pl-10 pr-12 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                      autoComplete="current-password"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300"
-                    >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex justify-center">
-                  <TurnstileWidget
-                    key={captchaWidgetKey}
-                    resetKey={captchaWidgetKey}
-                    onVerify={setCaptchaToken}
-                    onExpire={clearCaptcha}
-                    onError={clearCaptcha}
-                    theme="dark"
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() => {
+                      setCode("");
+                      setChallenge("");
+                      setError(null);
+                    }}
+                    className="text-emerald-300 text-sm"
+                  >
+                    Change number or request a new code
+                  </button>
+                </>
+              ) : (
+                <label className="block text-gray-200">
+                  Founder mobile number
+                  <input
+                    required
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="+254 7…"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="mt-2 w-full rounded-lg bg-gray-700 px-4 py-3 text-white"
                   />
-                </div>
+                </label>
+              )}
+              <TurnstileWidget
+                key={captchaWidgetKey}
+                resetKey={captchaWidgetKey}
+                onVerify={setCaptchaToken}
+                onExpire={clearCaptcha}
+                onError={clearCaptcha}
+                theme="dark"
+              />
+              <button
+                type="submit"
+                disabled={sending || !captchaReady}
+                className="w-full rounded-lg bg-emerald-700 px-4 py-3 font-semibold text-white hover:bg-emerald-600 disabled:opacity-60"
+              >
+                {sending
+                  ? "Please wait…"
+                  : challenge
+                    ? "Open Grant Engine"
+                    : "Send SMS code"}
+              </button>
+            </form>
+          ) : (
+            <>
+              {enrolled && (
+                <PasskeyLoginButton
+                  kind="admin"
+                  autoStart={enrolled}
+                  username={username}
+                  getOptions={(name) => adminApi.webauthnLoginOptions(name)}
+                  verify={(credential) =>
+                    adminApi.webauthnLoginVerify(credential)
+                  }
+                  onSuccess={onPasskeySuccess}
+                  onError={(message) => {
+                    setError(message);
+                    setShowFallback(true);
+                  }}
+                />
+              )}
 
+              {!showFallback && (
                 <button
-                  type="submit"
-                  disabled={loginMutation.isPending || !captchaReady}
-                  className="w-full py-3 bg-gray-700 text-white rounded-lg font-semibold hover:bg-gray-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  type="button"
+                  onClick={() => setShowFallback(true)}
+                  className="mt-4 w-full text-sm text-gray-400 hover:text-gray-200"
                 >
-                  {loginMutation.isPending ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : (
-                    <>
-                      <Lock className="w-5 h-5" />
-                      Sign in with password
-                    </>
-                  )}
+                  Use username and password instead
                 </button>
-              </form>
+              )}
+
+              {showFallback && (
+                <>
+                  <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-gray-500">
+                    <span className="h-px flex-1 bg-gray-700" />
+                    or use password
+                    <span className="h-px flex-1 bg-gray-700" />
+                  </div>
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Username
+                      </label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                        <input
+                          type="text"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          autoComplete="username webauthn"
+                          placeholder="Enter username"
+                          className="w-full pl-10 pr-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Password
+                      </label>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Enter password"
+                          className="w-full pl-10 pr-12 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                          autoComplete="current-password"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300"
+                        >
+                          {showPassword ? (
+                            <EyeOff className="w-5 h-5" />
+                          ) : (
+                            <Eye className="w-5 h-5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-center">
+                      <TurnstileWidget
+                        key={captchaWidgetKey}
+                        resetKey={captchaWidgetKey}
+                        onVerify={setCaptchaToken}
+                        onExpire={clearCaptcha}
+                        onError={clearCaptcha}
+                        theme="dark"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loginMutation.isPending || !captchaReady}
+                      className="w-full py-3 bg-gray-700 text-white rounded-lg font-semibold hover:bg-gray-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {loginMutation.isPending ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : (
+                        <>
+                          <Lock className="w-5 h-5" />
+                          Sign in with password
+                        </>
+                      )}
+                    </button>
+                  </form>
+                </>
+              )}
+
+              {!enrolled && (
+                <PasskeyLoginButton
+                  kind="admin"
+                  autoStart={false}
+                  username={username}
+                  getOptions={(name) => adminApi.webauthnLoginOptions(name)}
+                  verify={(credential) =>
+                    adminApi.webauthnLoginVerify(credential)
+                  }
+                  className="mt-4 w-full text-sm text-gray-400 hover:text-gray-200 inline-flex items-center justify-center gap-2 py-2"
+                  onSuccess={onPasskeySuccess}
+                  onError={(message) => setError(message)}
+                />
+              )}
             </>
           )}
-
-          {!enrolled && (
-            <PasskeyLoginButton
-              kind="admin"
-              autoStart={false}
-              username={username}
-              getOptions={(name) => adminApi.webauthnLoginOptions(name)}
-              verify={(credential) => adminApi.webauthnLoginVerify(credential)}
-              className="mt-4 w-full text-sm text-gray-400 hover:text-gray-200 inline-flex items-center justify-center gap-2 py-2"
-              onSuccess={onPasskeySuccess}
-              onError={(message) => setError(message)}
-            />
-          )}
-
+          <button
+            type="button"
+            disabled={sending}
+            onClick={() => {
+              setByPhone(!byPhone);
+              setChallenge("");
+              setCode("");
+              clearCaptcha();
+              setError(null);
+            }}
+            className="mt-5 w-full text-sm font-medium text-emerald-300"
+          >
+            {byPhone
+              ? "Use regular admin sign-in"
+              : "Founder · Sign in by phone"}
+          </button>
           <div className="mt-6 text-center">
             <p className="text-gray-500 text-sm">
               Protected area. Authorized personnel only.

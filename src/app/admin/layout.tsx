@@ -118,7 +118,7 @@ export default function AdminLayout({
   const mailboxes = useQuery({
     queryKey: ["admin-mail", admin?.id, "mailboxes"],
     queryFn: () => adminApi.listMailboxes(),
-    enabled: authRestored && isAuthenticated && pathname !== "/admin/login" && Boolean(admin?.id),
+    enabled: !admin?.grantOnly && authRestored && isAuthenticated && pathname !== "/admin/login" && Boolean(admin?.id),
     staleTime: 30_000,
     refetchInterval: 60_000,
     retry: false,
@@ -131,10 +131,14 @@ export default function AdminLayout({
       return;
     }
 
+    if(isAuthenticated&&admin?.grantOnly&&pathname!=="/admin/grants"){
+      router.replace("/admin/grants")
+      return
+    }
     if (!isAuthenticated) {
       router.replace(withCallbackUrl("/admin/login", currentAppPath()));
     }
-  }, [authRestored, isAuthenticated, pathname, router]);
+  }, [authRestored, isAuthenticated, pathname, router,admin?.grantOnly]);
 
   // Render login page without the admin layout
   if (pathname === "/admin/login") {
@@ -155,6 +159,10 @@ export default function AdminLayout({
     router.push("/admin/login");
   };
 
+  if(admin?.grantOnly)return <div className="min-h-screen bg-gray-900 text-white">
+    <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 border-b border-gray-700"><span>{admin.username}</span><button onClick={handleLogout} className="text-emerald-300">Sign out</button></div>
+    <main className="px-4 py-6">{pathname==="/admin/grants"&&children}</main>
+  </div>
   return (
     <div className="h-screen bg-gray-900 flex overflow-hidden">
       {/* Mobile sidebar overlay */}
@@ -213,7 +221,7 @@ export default function AdminLayout({
                   <ul id={groupId} hidden={!expanded}>
                     {items.map((item) => {
                       const { href, icon: Icon } = item;
-                      if (href === "/admin/grants" && !grants.data?.allowed) return null;
+                      if (href === "/admin/grants" && !grants.data?.allowed && !grants.data?.manageSettings) return null;
                       if (href === "/admin/mail" && !mailboxes.data?.length) return null;
                       if ("superAdminOnly" in item && item.superAdminOnly && admin?.role !== "SUPER_ADMIN") return null;
                       const active = isActiveRoute(href);

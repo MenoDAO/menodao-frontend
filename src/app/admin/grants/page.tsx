@@ -17,6 +17,7 @@ import Discovery, { Backup, downloadPipeline } from "./discovery";
 import Brief from "./brief";
 import { initialControls, Reconcile } from "./controls";
 import Editor from "./editor";
+import Settings from "./settings";
 import "./grants.css";
 
 type Held = { externalId: string; title: string; hold: string | null };
@@ -121,6 +122,18 @@ export default function Grants() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+  const settings = admin?.manageSettings ? (
+    <Settings key={id} refresh={() => access.refetch()} backup={admin.backup} />
+  ) : null;
+  if (!admin?.allowed && settings)
+    return (
+      <div className="grants">
+        <header>
+          <h1>Grant settings</h1>
+        </header>
+        {settings}
+      </div>
+    );
   if (!admin?.allowed)
     return (
       <p className="text-gray-200">
@@ -181,9 +194,12 @@ export default function Grants() {
           )
         )}
       </header>
-      {!admin.configured && view !== "Discover" && (
+      {!admin.configured && view !== "Discover" && view !== "Settings" && (
         <p className="warning">
-          Founder account pending. Approvals and sending are disabled.
+          Founder account pending. Approvals and sending are disabled.{" "}
+          {settings && (
+            <button onClick={() => show("Settings")}>Link Founder</button>
+          )}
         </p>
       )}
       {view !== "Application" && (
@@ -194,6 +210,7 @@ export default function Grants() {
             "Discover",
             ...(admin.preparer && !admin.agent ? ["Research intake"] : []),
             ...(admin.founder ? ["Team", "Reconcile"] : []),
+            ...(settings ? ["Settings"] : []),
           ].map((x) => (
             <button
               key={x}
@@ -409,6 +426,7 @@ export default function Grants() {
       {view === "Reconcile" && admin.founder && (
         <Reconcile done={() => void pipeline.refetch()} />
       )}
+      {view === "Settings" && settings}
       {view === "Team" && admin.founder && <Team />}
       {view === "Application" && (
         <Editor
@@ -442,6 +460,7 @@ function Team() {
     ending?: string;
     role: string;
     active: boolean;
+    restricted: boolean;
   };
   const team = useQuery({
     queryKey: ["grant-team", id],
@@ -477,13 +496,21 @@ function Team() {
     <section>
       <h2>Foundation grant team</h2>
       <p>
-        Editors prepare drafts. Reviewers record independent decisions. Only
-        senders can submit approved work. Email sending requires separate
-        mailbox permission. Confirm the full account ID before granting access.
+        A Super Admin creates individual accounts in Admin users. Each person
+        must accept their invitation. Editors prepare drafts. Reviewers record
+        independent decisions. Only senders can submit approved work. Email
+        sending requires separate mailbox permission. Confirm the full account
+        ID before granting access.
       </p>
       {team.isPending && <p>Loading accounts…</p>}
       {(team.isError || error) && (
         <p role="alert">{error || "Cannot load accounts."}</p>
+      )}
+      {team.data?.length === 0 && (
+        <p className="warning">
+          No individual team accounts yet. Ask a Super Admin to invite your
+          reviewer and sender in Admin users.
+        </p>
       )}
       {team.data?.map((u) => (
         <article className="tools" key={u.id}>
@@ -502,16 +529,16 @@ function Team() {
               onChange={(e) => assign(u, e.target.value)}
             >
               <option value="NONE">No access</option>
-              <option disabled={!u.active} value="EDITOR">
+              <option disabled={!u.active || u.restricted} value="EDITOR">
                 Editor
               </option>
-              <option disabled={!u.active} value="REVIEWER">
+              <option disabled={!u.active || u.restricted} value="REVIEWER">
                 Delegated reviewer
               </option>
-              <option disabled={!u.active} value="SENDER">
+              <option disabled={!u.active || u.restricted} value="SENDER">
                 Authorized sender
               </option>
-              <option disabled={!u.active} value="AGENT">
+              <option disabled={!u.active || !u.restricted} value="AGENT">
                 Restricted drafting agent
               </option>
             </select>
