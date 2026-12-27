@@ -261,8 +261,8 @@ class AdminApiClient {
   }
 
   // Auth
-  requestGrantCode(phone:string,captchaToken?:string){
-    return this.request<{challenge:string}>("/admin/grant-login/request",{method:"POST",body:JSON.stringify({phone,captchaToken})})
+  requestGrantCode(phone:string,captchaToken?:string,channel:"email"|"sms"="sms"){
+    return this.request<{challenge:string}>("/admin/grant-login/request",{method:"POST",body:JSON.stringify({phone,captchaToken,channel})})
   }
 
   verifyGrantCode(challenge:string,code:string,captchaToken?:string){

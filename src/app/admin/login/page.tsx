@@ -22,6 +22,9 @@ function AdminLoginPageContent() {
   const [byPhone, setByPhone] = useState(
     searchParams?.get("method") === "phone",
   );
+  const [channel, setChannel] = useState<"sms" | "email">(
+    searchParams?.get("setup") === "email" ? "email" : "sms",
+  );
   const [phone, setPhone] = useState(""),
     [challenge, setChallenge] = useState(""),
     [code, setCode] = useState(""),
@@ -124,7 +127,11 @@ function AdminLoginPageContent() {
                 login(data.admin, data.accessToken);
                 router.replace("/admin/grants");
               }}
-              onError={() => setError("Couldn’t use that passkey. Try again or sign in by SMS.")}
+              onError={() =>
+                setError(
+                  "Couldn’t use that passkey. Try again or sign in by SMS.",
+                )
+              }
             />
           )}
           {byPhone ? (
@@ -140,6 +147,7 @@ function AdminLoginPageContent() {
                     const result = await adminApi.requestGrantCode(
                       phone.replace(/[ ()-]/g, ""),
                       requireCaptchaToken(),
+                      channel,
                     );
                     setChallenge(result.challenge);
                   } else {
@@ -163,8 +171,11 @@ function AdminLoginPageContent() {
               {challenge ? (
                 <>
                   <p className="text-gray-300 text-sm">
-                    If this number is linked, enter the SMS code within five
-                    minutes. Wait one minute before requesting another code.
+                    {channel === "email"
+                      ? "If first-time setup is available, check your Founder inbox and spam folder. Email codes stop after you register a passkey."
+                      : "Check your linked mobile for an SMS."}{" "}
+                    Enter the code within five minutes. Wait one minute before
+                    requesting another code.
                   </p>
                   <label className="block text-gray-200">
                     Verification code
@@ -195,18 +206,47 @@ function AdminLoginPageContent() {
                   </button>
                 </>
               ) : (
-                <label className="block text-gray-200">
-                  Founder mobile number
-                  <input
-                    required
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+254 7…"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="mt-2 w-full rounded-lg bg-gray-700 px-4 py-3 text-white"
-                  />
-                </label>
+                <>
+                  <fieldset disabled={sending}>
+                    <legend className="mb-2 text-sm text-gray-300">
+                      Where should we send your code?
+                    </legend>
+                    <div className="grid grid-cols-2 rounded-lg bg-gray-900 p-1 gap-1">
+                      {(["sms", "email"] as const).map((method) => (
+                        <button
+                          key={method}
+                          type="button"
+                          aria-pressed={channel === method}
+                          onClick={() => {
+                            setChannel(method);
+                            setError(null);
+                          }}
+                          className="rounded-md px-1 py-2.5 text-sm font-medium text-gray-300 aria-pressed:bg-gray-700 aria-pressed:text-white"
+                        >
+                          {method === "sms" ? "SMS" : "Setup email"}
+                        </button>
+                      ))}
+                    </div>
+                    {channel === "email" && (
+                      <p className="mt-2 text-sm text-gray-300">
+                        First sign-in only. Enter your linked number below. The
+                        code goes to the Founder email on file.
+                      </p>
+                    )}
+                  </fieldset>
+                  <label className="block text-gray-200">
+                    Founder mobile number
+                    <input
+                      required
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="+254 7…"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="mt-2 w-full rounded-lg bg-gray-700 px-4 py-3 text-white"
+                    />
+                  </label>
+                </>
               )}
               <TurnstileWidget
                 key={captchaWidgetKey}
@@ -225,7 +265,9 @@ function AdminLoginPageContent() {
                   ? "Please wait…"
                   : challenge
                     ? "Open Grant Engine"
-                    : "Send SMS code"}
+                    : channel === "email"
+                      ? "Send email code"
+                      : "Send SMS code"}
               </button>
             </form>
           ) : (
@@ -367,9 +409,7 @@ function AdminLoginPageContent() {
             }}
             className="mt-5 w-full text-sm font-medium text-emerald-300"
           >
-            {byPhone
-              ? "Use regular admin sign-in"
-              : "Founder · Face ID or SMS"}
+            {byPhone ? "Use regular admin sign-in" : "Founder · Face ID or SMS"}
           </button>
           <div className="mt-6 text-center">
             <p className="text-gray-500 text-sm">
