@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useAdminStore } from "@/lib/admin-store";
@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { PasskeyManager } from "@/components/PasskeyManager";
 import { PasskeyEnrollPrompt } from "@/components/PasskeyEnrollPrompt";
 import { adminApi } from "@/lib/admin-api";
 
@@ -102,13 +103,13 @@ export default function AdminLayout({
   const isActiveRoute = (href: string) => href === "/admin"
     ? pathname === href || pathname.startsWith("/admin/care-intelligence")
     : pathname === href || pathname.startsWith(`${href}/`);
-  const [authRestored, setAuthRestored] = useState(false);
-
-  useEffect(() => {
-    const unsubscribe = useAdminStore.persist.onFinishHydration(() => setAuthRestored(true));
-    if (useAdminStore.persist.hasHydrated()) setAuthRestored(true);
-    return unsubscribe;
-  }, []);
+  const authRestored = useSyncExternalStore(
+    (notify) => useAdminStore.persist.onFinishHydration(notify),
+    () => useAdminStore.persist.hasHydrated(),
+    () => false,
+  );
+  const signingOut = useRef(false);
+  const [manageDevices, setManageDevices] = useState(false);
   const grants = useQuery({
     queryKey: ["grant-access", admin?.id],
     queryFn: () => adminApi.grantAccess(),
@@ -135,7 +136,8 @@ export default function AdminLayout({
       router.replace("/admin/grants")
       return
     }
-    if (!isAuthenticated) {
+    if (isAuthenticated) signingOut.current = false;
+    if (!isAuthenticated && !signingOut.current) {
       router.replace(withCallbackUrl("/admin/login", currentAppPath()));
     }
   }, [authRestored, isAuthenticated, pathname, router,admin?.grantOnly]);
@@ -155,13 +157,38 @@ export default function AdminLayout({
   }
 
   const handleLogout = () => {
+    signingOut.current = true;
     logout();
-    router.push("/admin/login");
+    router.replace(admin?.grantOnly ? "/admin/login?method=phone" : "/admin/login");
   };
 
   if(admin?.grantOnly)return <div className="min-h-screen bg-gray-900 text-white">
     <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 border-b border-gray-700"><span>{admin.username}</span><button onClick={handleLogout} className="text-emerald-300">Sign out</button></div>
-    <main className="px-4 py-6">{pathname==="/admin/grants"&&children}</main>
+    <main className="px-4 py-6">
+      {grants.data?.founder && (
+        <details className="mx-auto mb-3 max-w-[68rem]" onToggle={e => setManageDevices(e.currentTarget.open)}>
+          <summary className="cursor-pointer py-2 text-sm font-medium text-emerald-300">Face ID and passkeys</summary>
+          {manageDevices && <PasskeyManager
+            kind="founder"
+            tone="dark"
+            queryKey={`grant-founder-${admin.id}`}
+            list={() => adminApi.listPasskeys()}
+            getOptions={() => adminApi.webauthnRegisterOptions()}
+            verify={(credential, label) => adminApi.webauthnRegisterVerify(credential, label)}
+            remove={(id) => adminApi.deletePasskey(id)}
+          />}
+        </details>
+      )}
+      {pathname==="/admin/grants"&&children}
+    </main>
+    {grants.data?.founder && (
+      <PasskeyEnrollPrompt
+        kind="founder"
+        tone="dark"
+        getOptions={() => adminApi.webauthnRegisterOptions()}
+        verify={(credential, label) => adminApi.webauthnRegisterVerify(credential, label)}
+      />
+    )}
   </div>
   return (
     <div className="h-screen bg-gray-900 flex overflow-hidden">

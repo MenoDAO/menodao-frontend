@@ -112,6 +112,21 @@ function AdminLoginPageContent() {
             </div>
           )}
 
+          {byPhone && !challenge && (
+            <PasskeyLoginButton
+              kind="founder"
+              label="Use Face ID or fingerprint"
+              className="mb-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/60 px-2 py-3 text-sm font-semibold text-emerald-200 hover:bg-emerald-900/30 disabled:opacity-50"
+              getOptions={() => adminApi.webauthnLoginOptions()}
+              verify={(credential) => adminApi.verifyFounderPasskey(credential)}
+              onSuccess={(data) => {
+                adminApi.setToken(data.accessToken);
+                login(data.admin, data.accessToken);
+                router.replace("/admin/grants");
+              }}
+              onError={() => setError("Couldn’t use that passkey. Try again or sign in by SMS.")}
+            />
+          )}
           {byPhone ? (
             <form
               className="space-y-5"
@@ -354,7 +369,7 @@ function AdminLoginPageContent() {
           >
             {byPhone
               ? "Use regular admin sign-in"
-              : "Founder · Sign in by phone"}
+              : "Founder · Face ID or SMS"}
           </button>
           <div className="mt-6 text-center">
             <p className="text-gray-500 text-sm">

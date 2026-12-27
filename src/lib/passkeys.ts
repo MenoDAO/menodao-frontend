@@ -10,7 +10,7 @@ import {
 
 export { browserSupportsWebAuthn };
 
-export type PasskeyKind = "staff" | "admin" | "member";
+export type PasskeyKind = "founder" | "staff" | "admin" | "member";
 
 export interface PasskeyDevice {
   id: string;

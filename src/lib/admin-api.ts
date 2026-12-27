@@ -327,6 +327,16 @@ class AdminApiClient {
     );
   }
 
+  verifyFounderPasskey(credential: import("@simplewebauthn/browser").AuthenticationResponseJSON) {
+    return this.request<{
+      accessToken: string;
+      admin: { id: string; username: string; role: string; grantOnly: true };
+    }>("/admin/grant-login/passkey", {
+      method: "POST",
+      body: JSON.stringify({ credential }),
+    });
+  }
+
   async webauthnLoginVerify(
     credential: import("@simplewebauthn/browser").AuthenticationResponseJSON,
   ) {
